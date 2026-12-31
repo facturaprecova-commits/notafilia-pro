@@ -84,7 +84,7 @@
     <main class="flex-1 max-w-3xl w-full mx-auto px-4 pt-4 safe-bottom">
 
         <!-- ========================================= -->
-        <!-- PESTAÑA 1: INICIO (REDESIGN v6)           -->
+        <!-- PESTAÑA 1: INICIO                         -->
         <!-- ========================================= -->
         <section id="tab-home" class="space-y-4 animate-fade">
 
@@ -95,8 +95,8 @@
                         <i class="ph-bold ph-camera text-2xl"></i>
                     </div>
                     <div>
-                        <h3 class="font-bold text-sm sm:text-base leading-tight">Escanear Billete (IA)</h3>
-                        <p class="text-[11px] text-emerald-100 mt-0.5">Identifica si ya lo tienes, te falta y llena sus datos.</p>
+                        <h3 class="font-bold text-sm sm:text-base leading-tight">Escanear / Capturar Billete</h3>
+                        <p class="text-[11px] text-emerald-100 mt-0.5">Toma o sube la foto y llena la ficha del billete real.</p>
                     </div>
                 </div>
                 <i class="ph-bold ph-caret-right text-emerald-200 text-xl"></i>
@@ -169,14 +169,17 @@
 
             <!-- 5. Respaldo e Importación de Datos -->
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-2">
                     <div>
                         <h3 class="font-bold text-sm text-navy flex items-center gap-1.5">
                             <i class="ph-fill ph-database text-emeraldNote"></i> Respaldo y Datos
                         </h3>
                         <p class="text-[11px] text-slate-500 mt-0.5">Guardado automático en este navegador.</p>
                     </div>
-                    <button onclick="resetSampleData()" class="text-[11px] font-semibold text-slate-400 hover:text-rose-600 underline">Restaurar muestra</button>
+                    <div class="flex items-center gap-3">
+                        <button onclick="clearAllCollection()" class="text-[11px] font-semibold text-rose-600 hover:underline">Vaciar todo</button>
+                        <button onclick="resetSampleData()" class="text-[11px] font-semibold text-slate-400 hover:text-navy underline">Restaurar muestra</button>
+                    </div>
                 </div>
                 <div class="grid grid-cols-3 gap-2">
                     <button onclick="exportData('json')" class="flex flex-col items-center justify-center gap-1 bg-slate-50 hover:bg-emerald-50 border border-slate-200 py-2.5 px-2 rounded-xl text-xs font-semibold text-navy transition min-h-[56px]">
@@ -229,12 +232,12 @@
         </section>
 
         <!-- ========================================= -->
-        <!-- PESTAÑA 4: ESCÁNER IA (SEMÁFORO)          -->
+        <!-- PESTAÑA 4: ESCÁNER / CAPTURA DE FOTO      -->
         <!-- ========================================= -->
         <section id="tab-scanner" class="hidden space-y-4 animate-fade">
             <div>
-                <h2 class="text-lg font-extrabold text-navy">Escáner Notafílico</h2>
-                <p class="text-xs text-slate-500">Toma una foto para cruzar con tu colección y autollenar la ficha.</p>
+                <h2 class="text-lg font-extrabold text-navy">Escáner / Captura de Foto</h2>
+                <p class="text-xs text-slate-500">Toma o sube la foto del billete para adjuntarla y llenar su ficha real.</p>
             </div>
 
             <div class="bg-navy rounded-2xl overflow-hidden shadow-md relative border border-slate-700">
@@ -244,8 +247,8 @@
                         <div class="w-14 h-14 mx-auto rounded-2xl bg-emeraldBright/15 border border-emeraldBright/40 flex items-center justify-center text-emerald-400 mb-3">
                             <i class="ph-bold ph-scan text-3xl"></i>
                         </div>
-                        <p class="text-sm font-semibold text-white">Coloca el anverso del billete</p>
-                        <p class="text-xs text-slate-400 mt-1">Con buena luz para identificar país, denominación y serie.</p>
+                        <p class="text-sm font-semibold text-white">Toma o sube la foto de tu billete</p>
+                        <p class="text-xs text-slate-400 mt-1">Con buena luz para conservar la foto y registrar sus datos reales.</p>
                     </div>
                     <div id="scanner-line" class="hidden scan-line absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_12px_#34D399]"></div>
                 </div>
@@ -256,24 +259,8 @@
                         <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleScannerImage(event)">
                     </label>
                     <button id="btn-analyze-ai" onclick="analyzeUploadedImage()" class="hidden flex-1 min-w-[140px] flex items-center justify-center gap-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold py-3 px-4 rounded-xl transition min-h-[44px]">
-                        <i class="ph-bold ph-sparkle text-base"></i>
-                        <span>Analizar Billete</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
-                <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
-                    <i class="ph-fill ph-flask text-emeraldNote"></i> Pruebas Instantáneas (Demo)
-                </p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <button onclick="simulateScan('repeat')" class="flex items-center justify-center gap-2 bg-emerald-50 hover:bg-emerald-100 text-emeraldNote border border-emerald-200 text-xs font-semibold py-3 px-3 rounded-xl transition min-h-[44px]">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                        Simular: Ya lo tienes
-                    </button>
-                    <button onclick="simulateScan('missing')" class="flex items-center justify-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold py-3 px-3 rounded-xl transition min-h-[44px]">
-                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-                        Simular: Te falta
+                        <i class="ph-bold ph-note-pencil text-base"></i>
+                        <span>Llenar Ficha con Foto</span>
                     </button>
                 </div>
             </div>
@@ -386,14 +373,17 @@
 
             <form id="note-form" onsubmit="saveNote(event)" class="p-4 overflow-y-auto space-y-4 text-sm">
                 <input type="hidden" id="f-id">
+                <input type="hidden" id="f-front-img">
 
-                <!-- SEGMENTO 1: AUTOLLENADO DESDE LA FOTO (IA) -->
+                <div id="duplicate-alert" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-2.5 text-xs text-amber-950"></div>
+
+                <!-- SEGMENTO 1: DATOS GENERALES Y VALOR COMERCIAL -->
                 <div class="space-y-2.5 bg-emerald-50/60 border border-emerald-200 rounded-2xl p-3.5">
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-emeraldNote">Segmento 1 · Autollenado desde Foto (IA / Editable)</p>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-emeraldNote">Segmento 1 · Identificación y Valor Comercial</p>
                     <div class="grid grid-cols-3 gap-2">
                         <div class="col-span-2">
                             <label class="block text-[11px] font-semibold text-slate-600 mb-1">País *</label>
-                            <input id="f-country" list="countries-datalist" required placeholder="Ej. México" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
+                            <input id="f-country" list="countries-datalist" oninput="checkExistingMatch()" required placeholder="Ej. México" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
                             <datalist id="countries-datalist"></datalist>
                         </div>
                         <div>
@@ -404,11 +394,11 @@
                     <div class="grid grid-cols-2 gap-2">
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-600 mb-1">Denominación *</label>
-                            <input id="f-denomination" required placeholder="Ej. 50 MXN" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
+                            <input id="f-denomination" oninput="checkExistingMatch()" required placeholder="Ej. 50 MXN" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
                         </div>
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-600 mb-1">Año / Emisión *</label>
-                            <input id="f-year" required placeholder="Ej. 2021" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
+                            <input id="f-year" oninput="checkExistingMatch()" required placeholder="Ej. 2021" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
                         </div>
                     </div>
                     <div>
@@ -418,7 +408,7 @@
                     <div class="grid grid-cols-2 gap-2">
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-600 mb-1">Número de Pick *</label>
-                            <input id="f-pick" required placeholder="Ej. P-142" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs uppercase focus:outline-none focus:border-emeraldNote">
+                            <input id="f-pick" oninput="checkExistingMatch()" required placeholder="Ej. P-142" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs uppercase focus:outline-none focus:border-emeraldNote">
                         </div>
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-600 mb-1">Catálogo local</label>
@@ -470,7 +460,7 @@
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">Álbum / Sección / Folio físico *</label>
-                        <input id="f-folder" list="albums-datalist" required placeholder="Ej. Álbum 1 · Sección México · Hoja 2" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
+                        <input id="f-folder" list="albums-datalist" required placeholder="Ej. Álbum 1 · México · Hoja 2" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
                         <datalist id="albums-datalist"></datalist>
                     </div>
                     <div>
@@ -529,7 +519,6 @@
         };
 
         let collection = [];
-        let lastScannedSample = null;
         let gradePanelOpen = false;
 
         function getAlbumName(folderText) {
@@ -566,6 +555,13 @@
             saveCollection();
             renderAll();
             showToast('Muestra de 18 billetes restaurada');
+        }
+
+        function clearAllCollection() {
+            collection = [];
+            saveCollection();
+            renderAll();
+            showToast('Colección vaciada. Listo para cargar tus billetes');
         }
 
         function formatMXN(val) {
@@ -613,8 +609,8 @@
 
         function renderDashboard() {
             const commercialTotal = collection.reduce((s, b) => s + (Number(b.commercialValue) || 0), 0);
-            const countries = [...new Set(collection.map(b => b.country))];
-            const albums = [...new Set(collection.map(b => getAlbumName(b.folder)))];
+            const countries = [...new Set(collection.map(b => b.country).filter(Boolean))];
+            const albums = [...new Set(collection.map(b => getAlbumName(b.folder)).filter(Boolean))];
 
             document.getElementById('dash-total-count').textContent = collection.length;
             document.getElementById('dash-country-count').textContent = countries.length;
@@ -668,7 +664,7 @@
                             <span class="text-[10px] text-slate-400 inline-flex items-center gap-0.5">Ver <i class="ph-bold ph-caret-right"></i></span>
                         </div>
                     </button>`).join('')
-                : `<div class="col-span-full text-center py-10 text-slate-400 text-sm">Aún no hay carpetas.</div>`;
+                : `<div class="col-span-full text-center py-10 text-slate-400 text-sm">Aún no hay carpetas de países. Toca + Billete para agregar.</div>`;
         }
 
         function renderAlbums() {
@@ -718,19 +714,19 @@
         }
 
         function populateFilters() {
-            const countries = [...new Set(collection.map(b => b.country))].sort();
+            const countries = [...new Set(collection.map(b => b.country).filter(Boolean))].sort();
             const selC = document.getElementById('filter-country');
             const curC = selC.value;
             selC.innerHTML = `<option value="">Todos los países</option>` + countries.map(c => `<option value="${c}">${c}</option>`).join('');
             if (countries.includes(curC)) selC.value = curC;
             document.getElementById('countries-datalist').innerHTML = countries.map(c => `<option value="${c}">`).join('');
 
-            const albums = [...new Set(collection.map(b => getAlbumName(b.folder)))].sort();
+            const albums = [...new Set(collection.map(b => getAlbumName(b.folder)).filter(Boolean))].sort();
             const selA = document.getElementById('filter-album');
             const curA = selA.value;
             selA.innerHTML = `<option value="">Todos los álbumes</option>` + albums.map(a => `<option value="${a}">${a}</option>`).join('');
             if (albums.includes(curA)) selA.value = curA;
-            document.getElementById('albums-datalist').innerHTML = [...new Set(collection.map(b => b.folder))].sort().map(f => `<option value="${f}">`).join('');
+            document.getElementById('albums-datalist').innerHTML = [...new Set(collection.map(b => b.folder).filter(Boolean))].sort().map(f => `<option value="${f}">`).join('');
         }
 
         function clearSearch() {
@@ -761,7 +757,7 @@
             const list = document.getElementById('catalog-list');
 
             if (!filtered.length) {
-                list.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200"><p class="text-sm font-semibold text-slate-500">No se encontraron billetes con estos filtros.</p></div>`;
+                list.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200"><p class="text-sm font-semibold text-slate-500">No hay billetes que coincidan con estos filtros.</p></div>`;
                 return;
             }
 
@@ -907,11 +903,15 @@
         function openFormModal(editId = null, prefill = null) {
             document.getElementById('note-form').reset();
             document.getElementById('f-id').value = '';
+            document.getElementById('f-front-img').value = '';
+            document.getElementById('duplicate-alert').classList.add('hidden');
+
             if (editId) {
                 const b = collection.find(x => x.id === editId);
                 if (!b) return;
                 document.getElementById('form-title').textContent = 'Editar Billete';
                 document.getElementById('f-id').value = b.id;
+                document.getElementById('f-front-img').value = b.frontImg || '';
                 document.getElementById('f-country').value = b.country;
                 document.getElementById('f-flag').value = b.flag || '';
                 document.getElementById('f-denomination').value = b.denomination;
@@ -930,6 +930,7 @@
             } else {
                 document.getElementById('form-title').textContent = 'Agregar Nuevo Billete';
                 if (prefill) {
+                    document.getElementById('f-front-img').value = prefill.frontImg || '';
                     document.getElementById('f-country').value = prefill.country || '';
                     document.getElementById('f-flag').value = prefill.flag || '';
                     document.getElementById('f-denomination').value = prefill.denomination || '';
@@ -939,12 +940,41 @@
                     document.getElementById('f-serial').value = prefill.serialNumber || '';
                     document.getElementById('f-substrate').value = prefill.substrate || 'Algodón';
                     document.getElementById('f-grade').value = prefill.grade || 'UNC';
-                    document.getElementById('f-value').value = prefill.commercialValue || 0;
+                    document.getElementById('f-value').value = prefill.commercialValue || '';
                     document.getElementById('f-folder').value = prefill.folder || '';
                     document.getElementById('f-notes').value = prefill.notes || '';
                 }
             }
+            checkExistingMatch();
             document.getElementById('form-modal').classList.remove('hidden');
+        }
+
+        function checkExistingMatch() {
+            const id = document.getElementById('f-id').value;
+            const country = document.getElementById('f-country').value.trim().toLowerCase();
+            const pick = document.getElementById('f-pick').value.trim().toLowerCase();
+            const denom = document.getElementById('f-denomination').value.trim().toLowerCase();
+            const alertBox = document.getElementById('duplicate-alert');
+
+            if (!country && !pick && !denom) {
+                alertBox.classList.add('hidden');
+                return;
+            }
+
+            const matches = collection.filter(b => {
+                if (id && b.id === id) return false;
+                const samePick = pick && (b.pickNumber || '').toLowerCase() === pick && (!country || (b.country || '').toLowerCase() === country);
+                const sameCountryDenom = country && denom && (b.country || '').toLowerCase() === country && (b.denomination || '').toLowerCase() === denom;
+                return samePick || sameCountryDenom;
+            });
+
+            if (matches.length > 0) {
+                const m = matches[0];
+                alertBox.innerHTML = `<b>Coincidencia en tu colección:</b> Ya tienes registrado <b>${m.denomination} (${m.year}) · ${m.pickNumber}</b> en <b>${m.folder}</b> (${m.grade}).`;
+                alertBox.classList.remove('hidden');
+            } else {
+                alertBox.classList.add('hidden');
+            }
         }
 
         function closeFormModal() { document.getElementById('form-modal').classList.add('hidden'); }
@@ -954,6 +984,7 @@
             const id = document.getElementById('f-id').value;
             const rawPurchase = document.getElementById('f-purchase').value.trim();
             const existing = id ? collection.find(x => x.id === id) : null;
+            const formFrontImg = document.getElementById('f-front-img').value;
 
             const note = {
                 id: id || ('note-' + Date.now()),
@@ -973,7 +1004,7 @@
                 lastUpdated: new Date().toISOString().split('T')[0],
                 folder: document.getElementById('f-folder').value.trim(),
                 notes: document.getElementById('f-notes').value.trim(),
-                frontImg: existing ? existing.frontImg : '',
+                frontImg: formFrontImg || (existing ? existing.frontImg : ''),
                 backImg: existing ? existing.backImg : '',
                 accent: existing ? existing.accent : '#0F766E',
             };
@@ -1008,77 +1039,17 @@
 
         function analyzeUploadedImage() {
             const line = document.getElementById('scanner-line');
+            const imgEl = document.getElementById('scanner-img');
+            const photoData = imgEl && !imgEl.classList.contains('hidden') ? imgEl.src : '';
             document.getElementById('scanner-result').classList.add('hidden');
             line.classList.remove('hidden');
             setTimeout(() => {
                 line.classList.add('hidden');
-                const sample = collection.find(b => b.grade !== 'UNC') || collection[0];
-                showTrafficLightResult(sample, true);
-            }, 850);
-        }
-
-        function simulateScan(mode) {
-            const line = document.getElementById('scanner-line');
-            document.getElementById('scanner-result').classList.add('hidden');
-            line.classList.remove('hidden');
-            setTimeout(() => {
-                line.classList.add('hidden');
-                if (mode === 'repeat') {
-                    showTrafficLightResult(collection[0], true);
-                } else {
-                    lastScannedSample = {
-                        country: 'Canadá', flag: '🇨🇦', folder: 'Álbum 2 · América · Hoja 5',
-                        denomination: '10 CAD', year: '2018', issuer: 'Bank of Canada',
-                        pickNumber: 'P-114', serialNumber: 'FTW1092837',
-                        substrate: 'Polímero', grade: 'UNC', commercialValue: 260,
-                        notes: 'Diseño vertical de Viola Desmond.'
-                    };
-                    showTrafficLightResult(lastScannedSample, false);
-                }
-            }, 850);
-        }
-
-        function showTrafficLightResult(note, exists) {
-            const box = document.getElementById('scanner-result');
-            if (exists && note) {
-                box.innerHTML = `
-                    <div class="bg-emerald-50 border-2 border-emerald-500 rounded-2xl p-4 shadow-sm space-y-3">
-                        <div class="flex items-start justify-between">
-                            <div class="flex items-center gap-2.5">
-                                <span class="text-2xl">🟢</span>
-                                <div>
-                                    <h3 class="font-extrabold text-emerald-900 text-base leading-tight">YA LO TIENES</h3>
-                                    <p class="text-xs text-emerald-800">${note.flag} ${note.denomination} (${note.year}) · ${note.pickNumber}</p>
-                                </div>
-                            </div>
-                            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white border border-emerald-300 text-emerald-800">${note.grade}</span>
-                        </div>
-                        <div class="bg-white/80 rounded-xl p-3 text-xs text-slate-700 space-y-1 border border-emerald-200">
-                            <p><b>Ubicación física:</b> ${note.folder}</p>
-                            <p><b>Valor comercial:</b> <span class="font-bold text-gold">${formatMXN(note.commercialValue)}</span></p>
-                        </div>
-                        <button onclick="openDetailModal('${note.id}')" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold py-2.5 rounded-xl">Ver Ficha Técnica</button>
-                    </div>`;
-            } else {
-                box.innerHTML = `
-                    <div class="bg-rose-50 border-2 border-rose-500 rounded-2xl p-4 shadow-sm space-y-3">
-                        <div class="flex items-center gap-2.5">
-                            <span class="text-2xl">🔴</span>
-                            <div>
-                                <h3 class="font-extrabold text-rose-900 text-base leading-tight">TE FALTA EN LA COLECCIÓN</h3>
-                                <p class="text-xs text-rose-800">${note.flag} ${note.denomination} (${note.year}) · ${note.pickNumber}</p>
-                            </div>
-                        </div>
-                        <div class="bg-white/90 rounded-xl p-3 text-xs text-slate-700 space-y-1 border border-rose-200">
-                            <p><b>Sustrato:</b> ${note.substrate} · <b>Emisor:</b> ${note.issuer}</p>
-                            <p><b>Valor comercial estimado:</b> <span class="font-bold text-gold">${formatMXN(note.commercialValue)}</span></p>
-                        </div>
-                        <button onclick="openFormModal(null, lastScannedSample)" class="w-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold py-3 rounded-xl shadow flex items-center justify-center gap-1.5">
-                            <i class="ph-bold ph-plus-circle text-base"></i> Agregar a mi colección
-                        </button>
-                    </div>`;
-            }
-            box.classList.remove('hidden');
+                openFormModal(null, {
+                    frontImg: photoData,
+                    notes: 'Capturado con foto desde el escáner.'
+                });
+            }, 450);
         }
 
         function exportData(type) {
