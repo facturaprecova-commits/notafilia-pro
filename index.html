@@ -2,19 +2,15 @@
 <html lang="es-MX">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Notafilia Pro v4 · Archivo Digital de Billetes</title>
-    <!-- Meta etiquetas PWA para Android e iOS -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Notafilia Pro v6 · Archivo Digital de Billetes</title>
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#0F172A">
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fuente Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Iconos Phosphor -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <script>
         tailwind.config = {
@@ -39,6 +35,7 @@
             color: #0F172A;
             -webkit-tap-highlight-color: transparent;
             overscroll-behavior-y: none;
+            overflow-x: hidden;
         }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -53,6 +50,8 @@
             100% { top: 2%; }
         }
         .scan-line { animation: scanLine 2.1s ease-in-out infinite; }
+        .safe-bottom { padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); }
+        .nav-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -67,13 +66,13 @@
                 <div>
                     <h1 class="font-bold text-base leading-tight tracking-tight flex items-center gap-1.5">
                         Notafilia <span class="text-amber-400">Pro</span>
-                        <span class="text-[10px] font-bold bg-white/10 text-emerald-300 px-1.5 py-0.5 rounded-md">v4</span>
+                        <span class="text-[10px] font-bold bg-white/10 text-emerald-300 px-1.5 py-0.5 rounded-md">v6</span>
                     </h1>
-                    <p class="text-[11px] text-slate-300 leading-none mt-0.5">Valor Comercial Notafílico · PWA</p>
+                    <p class="text-[11px] text-slate-300 leading-none mt-0.5">Colección Digital · PWA</p>
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <button onclick="openFormModal()" class="flex items-center gap-1.5 bg-emeraldBright hover:bg-emerald-600 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow transition">
+                <button onclick="openFormModal()" class="flex items-center gap-1.5 bg-emeraldBright hover:bg-emerald-600 text-white text-xs font-semibold px-3 py-2 min-h-[38px] rounded-xl shadow transition">
                     <i class="ph-bold ph-plus text-sm"></i>
                     <span>Agregar</span>
                 </button>
@@ -82,94 +81,114 @@
     </header>
 
     <!-- CONTENIDO PRINCIPAL -->
-    <main class="flex-1 max-w-3xl w-full mx-auto px-4 pt-4 pb-24">
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 pt-4 safe-bottom">
 
         <!-- ========================================= -->
-        <!-- PESTAÑA 1: INICIO (DASHBOARD)             -->
+        <!-- PESTAÑA 1: INICIO (REDESIGN v6)           -->
         <!-- ========================================= -->
         <section id="tab-home" class="space-y-4 animate-fade">
 
-            <!-- Tarjeta principal: Valoración de la Colección (SIN tipo de cambio) -->
-            <div class="bg-gradient-to-br from-navy via-slate-800 to-emeraldNote rounded-2xl p-5 text-white shadow-lg relative overflow-hidden">
-                <div class="absolute -right-8 -top-8 w-36 h-36 bg-amber-400/10 rounded-full blur-2xl"></div>
-                <div class="flex items-start justify-between gap-2">
-                    <div>
-                        <p class="text-[11px] uppercase tracking-wider text-emerald-200 font-semibold">Valor Comercial Total de la Colección</p>
-                        <h2 id="dash-commercial-total" class="text-3xl font-extrabold mt-1 tracking-tight">$0 MXN</h2>
-                        <p class="text-[11px] text-slate-300 mt-1">Suma exclusiva del valor de mercado notafílico (no tipo de cambio).</p>
-                    </div>
-                    <span class="shrink-0 inline-flex items-center gap-1 bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold px-2.5 py-1 rounded-full">
-                        <i class="ph-fill ph-sparkle"></i> Mercado
-                    </span>
-                </div>
-
-                <!-- Comparativa Inversión vs Valor Comercial -->
-                <div class="grid grid-cols-3 gap-2.5 mt-5 pt-4 border-t border-white/15">
-                    <div class="bg-white/5 rounded-xl p-2.5">
-                        <p class="text-[10px] text-slate-300 uppercase tracking-wide">Total Invertido</p>
-                        <p id="dash-invested-total" class="text-sm sm:text-base font-bold mt-0.5">$0</p>
-                        <p id="dash-invested-count" class="text-[10px] text-slate-300/80 mt-0.5">0 con costo</p>
-                    </div>
-                    <div class="bg-white/5 rounded-xl p-2.5">
-                        <p class="text-[10px] text-slate-300 uppercase tracking-wide">Plusvalía Est.</p>
-                        <p id="dash-gain-total" class="text-sm sm:text-base font-bold text-emerald-300 mt-0.5">+$0</p>
-                        <p id="dash-gain-pct" class="text-[10px] text-emerald-200/80 mt-0.5">0% sobre costo</p>
-                    </div>
-                    <div class="bg-white/5 rounded-xl p-2.5">
-                        <p class="text-[10px] text-slate-300 uppercase tracking-wide">Inventario</p>
-                        <p id="dash-total-count" class="text-sm sm:text-base font-bold mt-0.5">0 billetes</p>
-                        <p id="dash-country-count" class="text-[10px] text-amber-300 mt-0.5">0 carpetas</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Botón destacado para Escanear -->
-            <button onclick="switchTab('scanner')" class="w-full bg-white hover:bg-emerald-50 border border-emeraldNote/25 rounded-2xl p-4 shadow-sm flex items-center justify-between transition group">
+            <!-- 1. Botón de Escaneo en la parte superior -->
+            <button onclick="switchTab('scanner')" class="w-full bg-emeraldNote hover:bg-teal-800 text-white rounded-2xl p-4 shadow-md flex items-center justify-between transition group min-h-[68px]">
                 <div class="flex items-center gap-3.5 text-left">
-                    <div class="w-12 h-12 rounded-xl bg-emeraldNote text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+                    <div class="w-11 h-11 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center group-hover:scale-105 transition">
                         <i class="ph-bold ph-camera text-2xl"></i>
                     </div>
                     <div>
-                        <h3 class="font-bold text-navy text-sm sm:text-base">Escáner Notafílico con IA</h3>
-                        <p class="text-xs text-slate-500">Semáforo al instante: <span class="font-semibold text-emerald-700">Ya lo tienes</span> o <span class="font-semibold text-rose-600">Te falta</span>.</p>
+                        <h3 class="font-bold text-sm sm:text-base leading-tight">Escanear Billete (IA)</h3>
+                        <p class="text-[11px] text-emerald-100 mt-0.5">Identifica si ya lo tienes, te falta y llena sus datos.</p>
                     </div>
                 </div>
-                <i class="ph-bold ph-caret-right text-slate-400 text-lg"></i>
+                <i class="ph-bold ph-caret-right text-emerald-200 text-xl"></i>
             </button>
 
-            <!-- Distribución por Estado de Conservación (Grading) -->
-            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
-                <div class="flex items-center justify-between mb-3">
-                    <h3 class="font-bold text-sm text-navy flex items-center gap-1.5">
-                        <i class="ph-fill ph-medal text-gold"></i> Distribución por Grado (Grading)
-                    </h3>
-                    <span class="text-[11px] text-slate-400">Toca para filtrar</span>
+            <!-- 2. Tarjeta principal: Billetes, Países y Valor Comercial -->
+            <div class="bg-gradient-to-br from-navy via-slate-800 to-slate-900 rounded-2xl p-5 text-white shadow-lg relative overflow-hidden">
+                <div class="absolute -right-8 -top-8 w-36 h-36 bg-emerald-400/10 rounded-full blur-2xl"></div>
+                <p class="text-[11px] uppercase tracking-wider text-emerald-300 font-semibold">Resumen de tu Colección</p>
+
+                <div class="grid grid-cols-2 gap-3 mt-3">
+                    <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+                        <p class="text-[10px] text-slate-300 uppercase tracking-wide">Billetes</p>
+                        <p id="dash-total-count" class="text-2xl sm:text-3xl font-extrabold mt-0.5">0</p>
+                    </div>
+                    <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+                        <p class="text-[10px] text-slate-300 uppercase tracking-wide">Países</p>
+                        <p id="dash-country-count" class="text-2xl sm:text-3xl font-extrabold text-amber-300 mt-0.5">0</p>
+                    </div>
                 </div>
-                <div id="dash-grade-bars" class="space-y-2.5"></div>
+
+                <div class="mt-3 pt-3 border-t border-white/15 flex items-center justify-between gap-2">
+                    <div>
+                        <p class="text-[10px] uppercase tracking-wide text-slate-300">Valor Comercial (Mercado)</p>
+                        <p id="dash-commercial-total" class="text-xl sm:text-2xl font-extrabold text-emerald-300 mt-0.5">$0 MXN</p>
+                    </div>
+                    <span class="shrink-0 inline-flex items-center gap-1 bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold px-2.5 py-1 rounded-full">
+                        <i class="ph-fill ph-sparkle"></i> Estimado
+                    </span>
+                </div>
             </div>
 
-            <!-- Respaldo e Importación de Datos -->
+            <!-- 3. Accesos Directos: Carpetas (Países) y Álbumes -->
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="switchTab('folders')" class="bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emeraldNote rounded-2xl p-4 shadow-sm flex flex-col items-start gap-2.5 text-left transition min-h-[104px]">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emeraldNote flex items-center justify-center">
+                        <i class="ph-fill ph-folders text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm text-navy">Carpetas</h3>
+                        <p id="dash-folders-hint" class="text-[11px] text-slate-500 mt-0.5">Por país</p>
+                    </div>
+                </button>
+                <button onclick="switchTab('albums')" class="bg-white hover:bg-amber-50 border border-slate-200 hover:border-amber-500 rounded-2xl p-4 shadow-sm flex flex-col items-start gap-2.5 text-left transition min-h-[104px]">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-gold flex items-center justify-center">
+                        <i class="ph-fill ph-book-open text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm text-navy">Álbumes</h3>
+                        <p id="dash-albums-hint" class="text-[11px] text-slate-500 mt-0.5">Ubicación física</p>
+                    </div>
+                </button>
+            </div>
+
+            <!-- 4. Distribución por Grado (Grading) — Apartado desplegable -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <button onclick="toggleGradePanel()" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 transition min-h-[52px]">
+                    <span class="font-bold text-sm text-navy flex items-center gap-2">
+                        <i class="ph-fill ph-medal text-gold text-lg"></i> Distribución por Grado (Grading)
+                    </span>
+                    <span class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+                        <span id="grade-toggle-label">Ver</span>
+                        <i id="grade-toggle-icon" class="ph-bold ph-caret-down text-base transition-transform"></i>
+                    </span>
+                </button>
+                <div id="dash-grade-panel" class="hidden px-4 pb-4 pt-1 border-t border-slate-100">
+                    <div id="dash-grade-bars" class="space-y-2.5 mt-2"></div>
+                </div>
+            </div>
+
+            <!-- 5. Respaldo e Importación de Datos -->
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
                 <div class="flex items-center justify-between">
                     <div>
                         <h3 class="font-bold text-sm text-navy flex items-center gap-1.5">
                             <i class="ph-fill ph-database text-emeraldNote"></i> Respaldo y Datos
                         </h3>
-                        <p class="text-[11px] text-slate-500 mt-0.5">Tus billetes se guardan automáticamente en este navegador.</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Guardado automático en este navegador.</p>
                     </div>
                     <button onclick="resetSampleData()" class="text-[11px] font-semibold text-slate-400 hover:text-rose-600 underline">Restaurar muestra</button>
                 </div>
                 <div class="grid grid-cols-3 gap-2">
-                    <button onclick="exportData('json')" class="flex flex-col items-center justify-center gap-1 bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emeraldNote/40 py-2.5 px-2 rounded-xl text-xs font-semibold text-navy transition">
+                    <button onclick="exportData('json')" class="flex flex-col items-center justify-center gap-1 bg-slate-50 hover:bg-emerald-50 border border-slate-200 py-2.5 px-2 rounded-xl text-xs font-semibold text-navy transition min-h-[56px]">
                         <i class="ph-fill ph-file-code text-lg text-emeraldNote"></i>
                         <span>Exportar JSON</span>
                     </button>
-                    <label class="cursor-pointer flex flex-col items-center justify-center gap-1 bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-sky-400 py-2.5 px-2 rounded-xl text-xs font-semibold text-navy transition">
+                    <label class="cursor-pointer flex flex-col items-center justify-center gap-1 bg-slate-50 hover:bg-sky-50 border border-slate-200 py-2.5 px-2 rounded-xl text-xs font-semibold text-navy transition min-h-[56px]">
                         <i class="ph-fill ph-upload-simple text-lg text-sky-600"></i>
                         <span>Importar JSON</span>
                         <input type="file" accept=".json,application/json" class="hidden" onchange="importJsonData(event)">
                     </label>
-                    <button onclick="exportData('csv')" class="flex flex-col items-center justify-center gap-1 bg-slate-50 hover:bg-amber-50 border border-slate-200 hover:border-amber-400 py-2.5 px-2 rounded-xl text-xs font-semibold text-navy transition">
+                    <button onclick="exportData('csv')" class="flex flex-col items-center justify-center gap-1 bg-slate-50 hover:bg-amber-50 border border-slate-200 py-2.5 px-2 rounded-xl text-xs font-semibold text-navy transition min-h-[56px]">
                         <i class="ph-fill ph-file-csv text-lg text-amber-600"></i>
                         <span>Exportar CSV</span>
                     </button>
@@ -184,7 +203,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <h2 class="text-lg font-extrabold text-navy">Carpetas por País</h2>
-                    <p class="text-xs text-slate-500">Espejo digital de tus carpetas físicas y su valor comercial.</p>
+                    <p class="text-xs text-slate-500">Agrupación por país y valor comercial.</p>
                 </div>
                 <button onclick="openFormModal()" class="text-xs font-semibold text-emeraldNote bg-emerald-50 hover:bg-emerald-100 px-3 py-2 rounded-xl border border-emerald-200 transition">
                     + Billete
@@ -194,12 +213,28 @@
         </section>
 
         <!-- ========================================= -->
-        <!-- PESTAÑA 3: ESCÁNER IA (SEMÁFORO)          -->
+        <!-- PESTAÑA 3: ÁLBUMES (UBICACIÓN FÍSICA)     -->
+        <!-- ========================================= -->
+        <section id="tab-albums" class="hidden space-y-4 animate-fade">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-extrabold text-navy">Álbumes Físicos</h2>
+                    <p class="text-xs text-slate-500">Dónde se guarda cada billete (Álbum, sección o folio).</p>
+                </div>
+                <button onclick="openFormModal()" class="text-xs font-semibold text-gold bg-amber-50 hover:bg-amber-100 px-3 py-2 rounded-xl border border-amber-200 transition">
+                    + Billete
+                </button>
+            </div>
+            <div id="albums-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- PESTAÑA 4: ESCÁNER IA (SEMÁFORO)          -->
         <!-- ========================================= -->
         <section id="tab-scanner" class="hidden space-y-4 animate-fade">
             <div>
                 <h2 class="text-lg font-extrabold text-navy">Escáner Notafílico</h2>
-                <p class="text-xs text-slate-500">Toma una foto o prueba una simulación para cruzar con tu colección.</p>
+                <p class="text-xs text-slate-500">Toma una foto para cruzar con tu colección y autollenar la ficha.</p>
             </div>
 
             <div class="bg-navy rounded-2xl overflow-hidden shadow-md relative border border-slate-700">
@@ -215,41 +250,39 @@
                     <div id="scanner-line" class="hidden scan-line absolute left-0 right-0 h-1 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_12px_#34D399]"></div>
                 </div>
                 <div class="p-3 bg-slate-900/95 border-t border-slate-800 flex flex-wrap gap-2 justify-center">
-                    <label class="flex-1 min-w-[140px] cursor-pointer flex items-center justify-center gap-2 bg-emeraldBright hover:bg-emerald-600 text-white text-xs font-semibold py-2.5 px-4 rounded-xl transition">
+                    <label class="flex-1 min-w-[140px] cursor-pointer flex items-center justify-center gap-2 bg-emeraldBright hover:bg-emerald-600 text-white text-xs font-semibold py-3 px-4 rounded-xl transition min-h-[44px]">
                         <i class="ph-bold ph-camera text-base"></i>
                         <span>Tomar / Subir Foto</span>
                         <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleScannerImage(event)">
                     </label>
-                    <button id="btn-analyze-ai" onclick="analyzeUploadedImage()" class="hidden flex-1 min-w-[140px] flex items-center justify-center gap-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold py-2.5 px-4 rounded-xl transition">
+                    <button id="btn-analyze-ai" onclick="analyzeUploadedImage()" class="hidden flex-1 min-w-[140px] flex items-center justify-center gap-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold py-3 px-4 rounded-xl transition min-h-[44px]">
                         <i class="ph-bold ph-sparkle text-base"></i>
                         <span>Analizar Billete</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Botones de demostración instantánea -->
             <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
                 <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
                     <i class="ph-fill ph-flask text-emeraldNote"></i> Pruebas Instantáneas (Demo)
                 </p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <button onclick="simulateScan('repeat')" class="flex items-center justify-center gap-2 bg-emerald-50 hover:bg-emerald-100 text-emeraldNote border border-emerald-200 text-xs font-semibold py-3 px-3 rounded-xl transition">
+                    <button onclick="simulateScan('repeat')" class="flex items-center justify-center gap-2 bg-emerald-50 hover:bg-emerald-100 text-emeraldNote border border-emerald-200 text-xs font-semibold py-3 px-3 rounded-xl transition min-h-[44px]">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
                         Simular: Ya lo tienes
                     </button>
-                    <button onclick="simulateScan('missing')" class="flex items-center justify-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold py-3 px-3 rounded-xl transition">
+                    <button onclick="simulateScan('missing')" class="flex items-center justify-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold py-3 px-3 rounded-xl transition min-h-[44px]">
                         <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
                         Simular: Te falta
                     </button>
                 </div>
             </div>
 
-            <!-- Resultado Semáforo -->
             <div id="scanner-result" class="hidden animate-fade"></div>
         </section>
 
         <!-- ========================================= -->
-        <!-- PESTAÑA 4: CATÁLOGO COMPLETO              -->
+        <!-- PESTAÑA 5: CATÁLOGO COMPLETO              -->
         <!-- ========================================= -->
         <section id="tab-catalog" class="hidden space-y-3.5 animate-fade">
             <div class="flex items-center justify-between">
@@ -259,7 +292,7 @@
 
             <div class="relative">
                 <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
-                <input id="catalog-search" type="text" oninput="renderCatalog()" placeholder="Buscar por país, denominación, Pick o año..." class="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-9 py-2.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-emeraldNote/40 focus:border-emeraldNote">
+                <input id="catalog-search" type="text" oninput="renderCatalog()" placeholder="Buscar por país, álbum, Pick, denominación o año..." class="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-9 py-2.5 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-emeraldNote/40 focus:border-emeraldNote">
                 <button id="btn-clear-search" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-navy">
                     <i class="ph-fill ph-x-circle text-lg"></i>
                 </button>
@@ -268,6 +301,9 @@
             <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
                 <select id="filter-country" onchange="renderCatalog()" class="text-xs font-semibold bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-700 shadow-sm focus:outline-none focus:border-emeraldNote">
                     <option value="">Todos los países</option>
+                </select>
+                <select id="filter-album" onchange="renderCatalog()" class="text-xs font-semibold bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-700 shadow-sm focus:outline-none focus:border-emeraldNote">
+                    <option value="">Todos los álbumes</option>
                 </select>
                 <select id="filter-grade" onchange="renderCatalog()" class="text-xs font-semibold bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-700 shadow-sm focus:outline-none focus:border-emeraldNote">
                     <option value="">Todos los grados</option>
@@ -278,11 +314,6 @@
                     <option value="F">F · Fino</option>
                     <option value="VG">VG · Muy bueno</option>
                 </select>
-                <select id="filter-substrate" onchange="renderCatalog()" class="text-xs font-semibold bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-700 shadow-sm focus:outline-none focus:border-emeraldNote">
-                    <option value="">Todo sustrato</option>
-                    <option value="Algodón">Algodón</option>
-                    <option value="Polímero">Polímero</option>
-                </select>
             </div>
 
             <div id="catalog-list" class="space-y-2.5"></div>
@@ -290,34 +321,35 @@
 
     </main>
 
-    <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA -->
-    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-4px_12px_rgba(15,23,42,0.06)]">
-        <div class="max-w-3xl mx-auto grid grid-cols-4 h-16">
+    <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA (5 pestañas) -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-4px_12px_rgba(15,23,42,0.06)] nav-safe">
+        <div class="max-w-3xl mx-auto grid grid-cols-5 h-16">
             <button onclick="switchTab('home')" data-tab="home" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-emeraldNote font-semibold">
                 <i class="ph-fill ph-house text-xl"></i>
-                <span class="text-[11px]">Inicio</span>
+                <span class="text-[10px]">Inicio</span>
             </button>
             <button onclick="switchTab('folders')" data-tab="folders" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400">
                 <i class="ph ph-folders text-xl"></i>
-                <span class="text-[11px]">Carpetas</span>
+                <span class="text-[10px]">Carpetas</span>
+            </button>
+            <button onclick="switchTab('albums')" data-tab="albums" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400">
+                <i class="ph ph-book-open text-xl"></i>
+                <span class="text-[10px]">Álbumes</span>
             </button>
             <button onclick="switchTab('scanner')" data-tab="scanner" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400">
                 <i class="ph ph-scan text-xl"></i>
-                <span class="text-[11px]">Escáner</span>
+                <span class="text-[10px]">Escáner</span>
             </button>
             <button onclick="switchTab('catalog')" data-tab="catalog" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400">
                 <i class="ph ph-list-magnifying-glass text-xl"></i>
-                <span class="text-[11px]">Catálogo</span>
+                <span class="text-[10px]">Catálogo</span>
             </button>
         </div>
     </nav>
 
-    <!-- ========================================= -->
-    <!-- MODAL: FICHA TÉCNICA PUNTUAL (6 SECCIONES)-->
-    <!-- ========================================= -->
+    <!-- MODAL: FICHA TÉCNICA PUNTUAL -->
     <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-navy/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col animate-fade">
-            <!-- Header del modal -->
             <div class="p-4 bg-navy text-white flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2.5 min-w-0">
                     <span id="det-flag" class="text-2xl"></span>
@@ -330,25 +362,19 @@
                     <i class="ph-bold ph-x text-lg"></i>
                 </button>
             </div>
-
-            <!-- Cuerpo scrollable -->
             <div id="det-body" class="p-4 overflow-y-auto space-y-4"></div>
-
-            <!-- Pie de acciones -->
             <div class="p-3.5 bg-slate-50 border-t border-slate-200 flex gap-2.5 shrink-0">
-                <button id="det-btn-edit" class="flex-1 flex items-center justify-center gap-1.5 bg-navy hover:bg-slate-800 text-white text-xs font-semibold py-3 rounded-xl transition">
+                <button id="det-btn-edit" class="flex-1 flex items-center justify-center gap-1.5 bg-navy hover:bg-slate-800 text-white text-xs font-semibold py-3 rounded-xl transition min-h-[44px]">
                     <i class="ph-bold ph-pencil-simple"></i> Editar Ficha
                 </button>
-                <button id="det-btn-delete" class="flex items-center justify-center gap-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold px-4 py-3 rounded-xl transition">
+                <button id="det-btn-delete" class="flex items-center justify-center gap-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold px-4 py-3 rounded-xl transition min-h-[44px]">
                     <i class="ph-bold ph-trash"></i> Eliminar
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- ========================================= -->
-    <!-- MODAL: AGREGAR / EDITAR BILLETE           -->
-    <!-- ========================================= -->
+    <!-- MODAL: AGREGAR / EDITAR BILLETE (2 SEGMENTOS) -->
     <div id="form-modal" class="hidden fixed inset-0 z-50 bg-navy/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[94vh] flex flex-col animate-fade">
             <div class="p-4 bg-navy text-white flex items-center justify-between shrink-0">
@@ -361,182 +387,135 @@
             <form id="note-form" onsubmit="saveNote(event)" class="p-4 overflow-y-auto space-y-4 text-sm">
                 <input type="hidden" id="f-id">
 
-                <!-- 1. Identificación -->
-                <div class="space-y-2.5">
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-emeraldNote">1. Identificación</p>
+                <!-- SEGMENTO 1: AUTOLLENADO DESDE LA FOTO (IA) -->
+                <div class="space-y-2.5 bg-emerald-50/60 border border-emerald-200 rounded-2xl p-3.5">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-emeraldNote">Segmento 1 · Autollenado desde Foto (IA / Editable)</p>
                     <div class="grid grid-cols-3 gap-2">
                         <div class="col-span-2">
                             <label class="block text-[11px] font-semibold text-slate-600 mb-1">País *</label>
-                            <input id="f-country" list="countries-datalist" required placeholder="Ej. México" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
+                            <input id="f-country" list="countries-datalist" required placeholder="Ej. México" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
                             <datalist id="countries-datalist"></datalist>
                         </div>
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-600 mb-1">Bandera</label>
-                            <input id="f-flag" placeholder="🇲🇽" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs text-center focus:outline-none focus:border-emeraldNote">
+                            <input id="f-flag" placeholder="🇲🇽" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-center focus:outline-none focus:border-emeraldNote">
                         </div>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Denominación (Facial) *</label>
-                            <input id="f-denomination" required placeholder="Ej. 50 MXN" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Denominación *</label>
+                            <input id="f-denomination" required placeholder="Ej. 50 MXN" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
                         </div>
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-600 mb-1">Año / Emisión *</label>
-                            <input id="f-year" required placeholder="Ej. 2021" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
+                            <input id="f-year" required placeholder="Ej. 2021" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
                         </div>
                     </div>
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-600 mb-1">Banco Emisor</label>
-                        <input id="f-issuer" placeholder="Ej. Banco de México" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
+                        <input id="f-issuer" placeholder="Ej. Banco de México" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
                     </div>
-                </div>
-
-                <!-- 2. Catálogo -->
-                <div class="space-y-2.5 pt-2 border-t border-slate-100">
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-emeraldNote">2. Catálogo</p>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-600 mb-1">Número de Pick *</label>
-                            <input id="f-pick" required placeholder="Ej. P-142" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs uppercase focus:outline-none focus:border-emeraldNote">
+                            <input id="f-pick" required placeholder="Ej. P-142" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs uppercase focus:outline-none focus:border-emeraldNote">
                         </div>
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-600 mb-1">Catálogo local</label>
-                            <input id="f-local-catalog" placeholder="Ej. Banxico Familia G" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
+                            <input id="f-local-catalog" placeholder="Ej. Banxico Familia G" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
                         </div>
                     </div>
-                </div>
-
-                <!-- 3. Variantes Clave -->
-                <div class="space-y-2.5 pt-2 border-t border-slate-100">
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-emeraldNote">3. Variantes Clave</p>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Prefijo</label>
-                            <input id="f-prefix" placeholder="Ej. AA" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs uppercase focus:outline-none focus:border-emeraldNote">
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Prefijo / Serie</label>
+                            <input id="f-serial" placeholder="Ej. AA4589210" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs uppercase focus:outline-none focus:border-emeraldNote">
                         </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Número de Serie</label>
-                            <input id="f-serial" placeholder="Ej. AA4589210" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs uppercase focus:outline-none focus:border-emeraldNote">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Firmas</label>
-                        <input id="f-signatures" placeholder="Ej. Alejandro Díaz de León / Junta de Gobierno" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
-                    </div>
-                    <label class="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-xl p-2.5 cursor-pointer">
-                        <input id="f-replacement" type="checkbox" class="w-4 h-4 accent-amber-600 rounded">
-                        <span class="text-xs font-semibold text-amber-900">★ Billete de Reposición (Estrella / Asterisco)</span>
-                    </label>
-                </div>
-
-                <!-- 4. Estado / Grading y 5. Valoración -->
-                <div class="space-y-2.5 pt-2 border-t border-slate-100">
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-emeraldNote">4. Estado y 5. Valoración Comercial</p>
-                    <div class="grid grid-cols-3 gap-2">
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Grado (Grading)</label>
-                            <select id="f-grade" class="w-full border border-slate-300 rounded-xl px-2 py-2 text-xs bg-white focus:outline-none focus:border-emeraldNote">
-                                <option value="UNC">UNC</option>
-                                <option value="AU">AU</option>
-                                <option value="XF">XF</option>
-                                <option value="VF">VF</option>
-                                <option value="F">F</option>
-                                <option value="VG">VG</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Compra (Opcional)</label>
-                            <input id="f-purchase" type="number" min="0" step="any" placeholder="Vacío si no" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:border-emeraldNote">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Valor Comercial *</label>
-                            <input id="f-value" type="number" min="0" step="any" required placeholder="MXN" class="w-full border border-slate-300 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:border-emeraldNote">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 6. Seguridad y Extras -->
-                <div class="space-y-2.5 pt-2 border-t border-slate-100">
-                    <p class="text-[11px] font-bold uppercase tracking-wider text-emeraldNote">6. Seguridad y Extras</p>
-                    <div class="grid grid-cols-2 gap-2">
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sustrato</label>
-                            <select id="f-substrate" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white focus:outline-none focus:border-emeraldNote">
+                            <select id="f-substrate" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
                                 <option value="Algodón">Algodón</option>
                                 <option value="Polímero">Polímero</option>
                             </select>
                         </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Carpeta / Folio *</label>
-                            <input id="f-folder" required placeholder="Ej. Carpeta México · Folio 1" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
-                        </div>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Marca de agua / Hilo de seguridad</label>
-                        <input id="f-security" placeholder="Ej. Ventana transparente y relieves sensibles al tacto" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Firmas / Seguridad</label>
+                        <input id="f-security" placeholder="Ej. Ventana transparente y relieve táctil" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Notas personales</label>
-                        <input id="f-notes" placeholder="Ej. Estado de esquinas, dónde se adquirió..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
+                        <label class="block text-[11px] font-semibold text-amber-900 mb-1">Valor Comercial Aproximado (MXN) *</label>
+                        <input id="f-value" type="number" min="0" step="any" required placeholder="Ej. 180" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:border-amber-500">
                     </div>
                 </div>
 
-                <!-- Botones -->
-                <div class="pt-2 flex gap-2">
-                    <button type="button" onclick="closeFormModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs py-3 rounded-xl">Cancelar</button>
-                    <button type="submit" class="flex-1 bg-emeraldBright hover:bg-emerald-600 text-white font-semibold text-xs py-3 rounded-xl shadow">Guardar Billete</button>
+                <!-- SEGMENTO 2: LLENADO MANUAL (TUS DATOS) -->
+                <div class="space-y-2.5 bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-navy">Segmento 2 · Llenado Manual (Tus Datos)</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Grado (Grading)</label>
+                            <select id="f-grade" class="w-full bg-white border border-slate-300 rounded-xl px-2 py-2 text-xs focus:outline-none focus:border-emeraldNote">
+                                <option value="UNC">UNC · Sin circular</option>
+                                <option value="AU">AU · Casi sin circular</option>
+                                <option value="XF">XF · Extrafino</option>
+                                <option value="VF">VF · Muy fino</option>
+                                <option value="F">F · Fino</option>
+                                <option value="VG">VG · Muy bueno</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Precio de compra (Opcional)</label>
+                            <input id="f-purchase" type="number" min="0" step="any" placeholder="Vacío si no recuerdas" class="w-full bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs focus:outline-none focus:border-emeraldNote">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Álbum / Sección / Folio físico *</label>
+                        <input id="f-folder" list="albums-datalist" required placeholder="Ej. Álbum 1 · Sección México · Hoja 2" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
+                        <datalist id="albums-datalist"></datalist>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Notas personales</label>
+                        <input id="f-notes" placeholder="Ej. Dónde se consiguió, detalles..." class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emeraldNote">
+                    </div>
+                </div>
+
+                <div class="pt-1 flex gap-2">
+                    <button type="button" onclick="closeFormModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs py-3 rounded-xl min-h-[44px]">Cancelar</button>
+                    <button type="submit" class="flex-1 bg-emeraldBright hover:bg-emerald-600 text-white font-semibold text-xs py-3 rounded-xl shadow min-h-[44px]">Guardar Billete</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- TOAST DE NOTIFICACIONES -->
+    <!-- TOAST -->
     <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] bg-navy text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl border border-white/10 flex items-center gap-2">
         <i class="ph-fill ph-check-circle text-emerald-400 text-base"></i>
         <span id="toast-msg">Listo</span>
     </div>
 
     <script>
-        // ============================================================
-        // MUESTRA INICIAL: 18 BILLETES REALES DE 8 PAÍSES
-        // ============================================================
-        const STORAGE_KEY = 'notafilia_pro_v4_collection';
+        const STORAGE_KEY = 'notafilia_pro_v6_collection';
         const TODAY = new Date().toISOString().split('T')[0];
 
         const INITIAL_BANKNOTES = [
-            // México (4)
-            { id: 'mx-1', country: 'México', flag: '🇲🇽', folder: 'Carpeta México · Folio 1', denomination: '50 MXN', year: '2021', issuer: 'Banco de México', pickNumber: 'P-142', localCatalog: 'Banxico · Familia G', prefix: 'AA', serialNumber: 'AA4589210', signatures: 'Junta de Gobierno · Banxico', isReplacement: false, substrate: 'Polímero', security: 'Ventana transparente, folio creciente, elemento que cambia de color', grade: 'UNC', purchasePrice: 50, commercialValue: 180, lastUpdated: TODAY, notes: 'Diseño del ajolote de Xochimilco. Primera serie AA.', frontImg: '', backImg: '', accent: '#7E22CE' },
-            { id: 'mx-2', country: 'México', flag: '🇲🇽', folder: 'Carpeta México · Folio 2', denomination: '100 MXN', year: '2020', issuer: 'Banco de México', pickNumber: 'P-143', localCatalog: 'Banxico · Familia G', prefix: 'AM', serialNumber: 'AM1029384', signatures: 'Junta de Gobierno · Banxico', isReplacement: false, substrate: 'Polímero', security: 'Ventana transparente en forma de arco, relieves sensibles', grade: 'AU', purchasePrice: 100, commercialValue: 160, lastUpdated: TODAY, notes: 'Sor Juana Inés de la Cruz y Reserva Mariposa Monarca.', frontImg: '', backImg: '', accent: '#BE123C' },
-            { id: 'mx-3', country: 'México', flag: '🇲🇽', folder: 'Carpeta México · Folio 3', denomination: '20 MXN', year: '2021', issuer: 'Banco de México', pickNumber: 'P-141', localCatalog: 'Banxico · Conmemorativo G', prefix: 'AA', serialNumber: 'AA0084122', signatures: 'Junta de Gobierno · Banxico', isReplacement: false, substrate: 'Polímero', security: 'Dos ventanas transparentes y relieve táctil', grade: 'UNC', purchasePrice: null, commercialValue: 95, lastUpdated: TODAY, notes: 'Conmemorativo Bicentenario de la Independencia.', frontImg: '', backImg: '', accent: '#047857' },
-            { id: 'mx-4', country: 'México', flag: '🇲🇽', folder: 'Carpeta México · Folio 4', denomination: '500 MXN', year: '2018', issuer: 'Banco de México', pickNumber: 'P-139', localCatalog: 'Banxico · Familia G', prefix: 'A', serialNumber: 'A0045129', signatures: 'Alejandro Díaz de León', isReplacement: false, substrate: 'Algodón', security: 'Hilo dinámico y marca de agua de Benito Juárez', grade: 'VF', purchasePrice: 500, commercialValue: 620, lastUpdated: TODAY, notes: 'Leve doblez central por circulación.', frontImg: '', backImg: '', accent: '#1D4ED8' },
-
-            // Estados Unidos (3)
-            { id: 'us-1', country: 'Estados Unidos', flag: '🇺🇸', folder: 'Carpeta EE. UU. · Folio 1', denomination: '1 USD', year: '2017A', issuer: 'Federal Reserve Bank', pickNumber: 'P-535', localCatalog: 'Fr. 1937-B*', prefix: 'B', serialNumber: 'B04581922*', signatures: 'Carranza / Mnuchin', isReplacement: true, substrate: 'Algodón', security: 'Fibras rojas y azules, microimpresión y sello verde', grade: 'UNC', purchasePrice: 60, commercialValue: 260, lastUpdated: TODAY, notes: 'Billete estrella (reposición) de Nueva York.', frontImg: '', backImg: '', accent: '#15803D' },
-            { id: 'us-2', country: 'Estados Unidos', flag: '🇺🇸', folder: 'Carpeta EE. UU. · Folio 2', denomination: '2 USD', year: '2017A', issuer: 'Federal Reserve Bank', pickNumber: 'P-536', localCatalog: 'Fr. 1938-G', prefix: 'G', serialNumber: 'G28491023A', signatures: 'Carranza / Mnuchin', isReplacement: false, substrate: 'Algodón', security: 'Papel algodón/lino con fibras de seguridad', grade: 'UNC', purchasePrice: null, commercialValue: 135, lastUpdated: TODAY, notes: 'Declaración de Independencia en el reverso.', frontImg: '', backImg: '', accent: '#166534' },
-            { id: 'us-3', country: 'Estados Unidos', flag: '🇺🇸', folder: 'Carpeta EE. UU. · Folio 3', denomination: '20 USD', year: '2017', issuer: 'Federal Reserve Bank', pickNumber: 'P-540', localCatalog: 'Fr. 2096-M', prefix: 'MB', serialNumber: 'MB91827364A', signatures: 'Carranza / Mnuchin', isReplacement: false, substrate: 'Algodón', security: 'Hilo de seguridad UV verde y marca de agua de Jackson', grade: 'XF', purchasePrice: 360, commercialValue: 450, lastUpdated: TODAY, notes: 'Colores nítidos y esquinas firmes.', frontImg: '', backImg: '', accent: '#0F766E' },
-
-            // Japón (2)
-            { id: 'jp-1', country: 'Japón', flag: '🇯🇵', folder: 'Carpeta Japón · Folio 1', denomination: '1,000 JPY', year: '2004', issuer: 'Bank of Japan', pickNumber: 'P-104', localCatalog: 'BOJ · Serie E', prefix: 'AG', serialNumber: 'AG482910K', signatures: 'Sello Gobernador BOJ', isReplacement: false, substrate: 'Algodón', security: 'Marca de agua Hideyo Noguchi y tinta en relieve', grade: 'UNC', purchasePrice: 140, commercialValue: 260, lastUpdated: TODAY, notes: 'Hideyo Noguchi y el Monte Fuji.', frontImg: '', backImg: '', accent: '#1E40AF' },
-            { id: 'jp-2', country: 'Japón', flag: '🇯🇵', folder: 'Carpeta Japón · Folio 2', denomination: '2,000 JPY', year: '2000', issuer: 'Bank of Japan', pickNumber: 'P-103', localCatalog: 'BOJ · Serie D', prefix: 'Z', serialNumber: 'Z119283A', signatures: 'Sello Gobernador BOJ', isReplacement: false, substrate: 'Algodón', security: 'Imagen latente y marca de agua Puerta Shureimon', grade: 'AU', purchasePrice: 320, commercialValue: 610, lastUpdated: TODAY, notes: 'Emisión conmemorativa del milenio.', frontImg: '', backImg: '', accent: '#0D9488' },
-
-            // Eurozona (2)
-            { id: 'eu-1', country: 'Eurozona', flag: '🇪🇺', folder: 'Carpeta Eurozona · Folio 1', denomination: '5 EUR', year: '2013', issuer: 'Banco Central Europeo', pickNumber: 'P-15', localCatalog: 'BCE · Serie Europa', prefix: 'VA', serialNumber: 'VA1029384756', signatures: 'Mario Draghi', isReplacement: false, substrate: 'Algodón', security: 'Holograma lateral y número verde esmeralda', grade: 'XF', purchasePrice: null, commercialValue: 190, lastUpdated: TODAY, notes: 'Arquitectura clásica.', frontImg: '', backImg: '', accent: '#475569' },
-            { id: 'eu-2', country: 'Eurozona', flag: '🇪🇺', folder: 'Carpeta Eurozona · Folio 2', denomination: '20 EUR', year: '2015', issuer: 'Banco Central Europeo', pickNumber: 'P-22', localCatalog: 'BCE · Serie Europa', prefix: 'SA', serialNumber: 'SA8837465192', signatures: 'Mario Draghi', isReplacement: false, substrate: 'Algodón', security: 'Ventana transparente con retrato de Europa', grade: 'VF', purchasePrice: 410, commercialValue: 495, lastUpdated: TODAY, notes: 'Holograma en excelente estado.', frontImg: '', backImg: '', accent: '#0284C7' },
-
-            // Reino Unido (2)
-            { id: 'gb-1', country: 'Reino Unido', flag: '🇬🇧', folder: 'Carpeta Reino Unido · Folio 1', denomination: '5 GBP', year: '2016', issuer: 'Bank of England', pickNumber: 'P-394', localCatalog: 'BoE · Serie G', prefix: 'AA01', serialNumber: 'AA01948271', signatures: 'Victoria Cleland', isReplacement: false, substrate: 'Polímero', security: 'Ventana con Big Ben dorado/plateado', grade: 'UNC', purchasePrice: 150, commercialValue: 350, lastUpdated: TODAY, notes: 'Winston Churchill. Prefijo inicial AA01.', frontImg: '', backImg: '', accent: '#0E7490' },
-            { id: 'gb-2', country: 'Reino Unido', flag: '🇬🇧', folder: 'Carpeta Reino Unido · Folio 2', denomination: '10 GBP', year: '2017', issuer: 'Bank of England', pickNumber: 'P-395', localCatalog: 'BoE · Serie G', prefix: 'BC', serialNumber: 'BC55492018', signatures: 'Victoria Cleland', isReplacement: false, substrate: 'Polímero', security: 'Lámina metálica y relieve de puntos para invidentes', grade: 'AU', purchasePrice: 240, commercialValue: 320, lastUpdated: TODAY, notes: 'Jane Austen.', frontImg: '', backImg: '', accent: '#C2410C' },
-
-            // Colombia (2)
-            { id: 'co-1', country: 'Colombia', flag: '🇨🇴', folder: 'Carpeta Colombia · Folio 1', denomination: '2,000 COP', year: '2016', issuer: 'Banco de la República', pickNumber: 'P-458', localCatalog: 'BanRep · Nueva Familia', prefix: 'AA', serialNumber: 'AA33920194', signatures: 'José Darío Uribe', isReplacement: false, substrate: 'Algodón', security: 'Marca de agua Débora Arango e hilo de seguridad', grade: 'UNC', purchasePrice: 25, commercialValue: 70, lastUpdated: TODAY, notes: 'Débora Arango y Caño Cristales.', frontImg: '', backImg: '', accent: '#2563EB' },
-            { id: 'co-2', country: 'Colombia', flag: '🇨🇴', folder: 'Carpeta Colombia · Folio 2', denomination: '50,000 COP', year: '2016', issuer: 'Banco de la República', pickNumber: 'P-461', localCatalog: 'BanRep · Nueva Familia', prefix: 'AD', serialNumber: 'AD19283746', signatures: 'José Darío Uribe', isReplacement: false, substrate: 'Algodón', security: 'Tinta con cambio de color en colibrí', grade: 'XF', purchasePrice: 230, commercialValue: 345, lastUpdated: TODAY, notes: 'Gabriel García Márquez y Ciudad Perdida.', frontImg: '', backImg: '', accent: '#6D28D9' },
-
-            // Brasil (2)
-            { id: 'br-1', country: 'Brasil', flag: '🇧🇷', folder: 'Carpeta Brasil · Folio 1', denomination: '2 BRL', year: '2013', issuer: 'Banco Central do Brasil', pickNumber: 'P-255', localCatalog: 'BCB · Segunda Familia', prefix: 'FA', serialNumber: 'FA009283741', isReplacement: false, substrate: 'Algodón', security: 'Marca de agua tortuga marina', grade: 'UNC', purchasePrice: 20, commercialValue: 60, lastUpdated: TODAY, notes: 'Tortuga marina (Eretmochelys imbricata).', frontImg: '', backImg: '', accent: '#0369A1' },
-            { id: 'br-2', country: 'Brasil', flag: '🇧🇷', folder: 'Carpeta Brasil · Folio 2', denomination: '200 BRL', year: '2020', issuer: 'Banco Central do Brasil', pickNumber: 'P-261', localCatalog: 'BCB · Segunda Familia', prefix: 'AA', serialNumber: 'AA00129384*', isReplacement: true, substrate: 'Algodón', security: 'Hilo de seguridad y número escondido', grade: 'UNC', purchasePrice: 720, commercialValue: 1380, lastUpdated: TODAY, notes: 'Lobo-guará. Ejemplar de reposición con asterisco.', frontImg: '', backImg: '', accent: '#64748B' },
-
-            // Suiza (1)
-            { id: 'ch-1', country: 'Suiza', flag: '🇨🇭', folder: 'Carpeta Suiza · Folio 1', denomination: '10 CHF', year: '2017', issuer: 'Banco Nacional Suizo', pickNumber: 'P-75', localCatalog: 'SNB · 9.ª Serie', prefix: '17A', serialNumber: '17A2948102', signatures: 'Thomas Jordan', isReplacement: false, substrate: 'Polímero', security: 'Sustrato Durasafe, globo terráqueo con cambio de color', grade: 'UNC', purchasePrice: 220, commercialValue: 390, lastUpdated: TODAY, notes: 'Diseño vertical icónico.', frontImg: '', backImg: '', accent: '#CA8A04' },
+            { id: 'mx-1', country: 'México', flag: '🇲🇽', folder: 'Álbum 1 · México · Hoja 1', denomination: '50 MXN', year: '2021', issuer: 'Banco de México', pickNumber: 'P-142', localCatalog: 'Banxico · Familia G', prefix: 'AA', serialNumber: 'AA4589210', signatures: 'Junta de Gobierno', isReplacement: false, substrate: 'Polímero', security: 'Ventana transparente, folio creciente', grade: 'UNC', purchasePrice: 50, commercialValue: 180, lastUpdated: TODAY, notes: 'Diseño del ajolote de Xochimilco.', frontImg: '', backImg: '', accent: '#7E22CE' },
+            { id: 'mx-2', country: 'México', flag: '🇲🇽', folder: 'Álbum 1 · México · Hoja 1', denomination: '100 MXN', year: '2020', issuer: 'Banco de México', pickNumber: 'P-143', localCatalog: 'Banxico · Familia G', prefix: 'AM', serialNumber: 'AM1029384', signatures: 'Junta de Gobierno', isReplacement: false, substrate: 'Polímero', security: 'Ventana transparente en forma de arco', grade: 'AU', purchasePrice: 100, commercialValue: 160, lastUpdated: TODAY, notes: 'Sor Juana Inés de la Cruz.', frontImg: '', backImg: '', accent: '#BE123C' },
+            { id: 'mx-3', country: 'México', flag: '🇲🇽', folder: 'Álbum 1 · México · Hoja 2', denomination: '20 MXN', year: '2021', issuer: 'Banco de México', pickNumber: 'P-141', localCatalog: 'Banxico · Conmemorativo G', prefix: 'AA', serialNumber: 'AA0084122', signatures: 'Junta de Gobierno', isReplacement: false, substrate: 'Polímero', security: 'Dos ventanas transparentes', grade: 'UNC', purchasePrice: null, commercialValue: 95, lastUpdated: TODAY, notes: 'Bicentenario de la Independencia.', frontImg: '', backImg: '', accent: '#047857' },
+            { id: 'mx-4', country: 'México', flag: '🇲🇽', folder: 'Álbum 1 · México · Hoja 2', denomination: '500 MXN', year: '2018', issuer: 'Banco de México', pickNumber: 'P-139', localCatalog: 'Banxico · Familia G', prefix: 'A', serialNumber: 'A0045129', signatures: 'Alejandro Díaz de León', isReplacement: false, substrate: 'Algodón', security: 'Hilo dinámico y marca de agua', grade: 'VF', purchasePrice: 500, commercialValue: 620, lastUpdated: TODAY, notes: 'Leve doblez central.', frontImg: '', backImg: '', accent: '#1D4ED8' },
+            { id: 'us-1', country: 'Estados Unidos', flag: '🇺🇸', folder: 'Álbum 2 · América · Hoja 1', denomination: '1 USD', year: '2017A', issuer: 'Federal Reserve Bank', pickNumber: 'P-535', localCatalog: 'Fr. 1937-B*', prefix: 'B', serialNumber: 'B04581922*', signatures: 'Carranza / Mnuchin', isReplacement: true, substrate: 'Algodón', security: 'Fibras rojas y azules', grade: 'UNC', purchasePrice: 60, commercialValue: 260, lastUpdated: TODAY, notes: 'Billete estrella (reposición).', frontImg: '', backImg: '', accent: '#15803D' },
+            { id: 'us-2', country: 'Estados Unidos', flag: '🇺🇸', folder: 'Álbum 2 · América · Hoja 1', denomination: '2 USD', year: '2017A', issuer: 'Federal Reserve Bank', pickNumber: 'P-536', localCatalog: 'Fr. 1938-G', prefix: 'G', serialNumber: 'G28491023A', signatures: 'Carranza / Mnuchin', isReplacement: false, substrate: 'Algodón', security: 'Fibras de seguridad', grade: 'UNC', purchasePrice: null, commercialValue: 135, lastUpdated: TODAY, notes: 'Declaración de Independencia.', frontImg: '', backImg: '', accent: '#166534' },
+            { id: 'us-3', country: 'Estados Unidos', flag: '🇺🇸', folder: 'Álbum 2 · América · Hoja 2', denomination: '20 USD', year: '2017', issuer: 'Federal Reserve Bank', pickNumber: 'P-540', localCatalog: 'Fr. 2096-M', prefix: 'MB', serialNumber: 'MB91827364A', signatures: 'Carranza / Mnuchin', isReplacement: false, substrate: 'Algodón', security: 'Hilo de seguridad UV', grade: 'XF', purchasePrice: 360, commercialValue: 450, lastUpdated: TODAY, notes: 'Colores nítidos.', frontImg: '', backImg: '', accent: '#0F766E' },
+            { id: 'jp-1', country: 'Japón', flag: '🇯🇵', folder: 'Álbum 3 · Asia y Europa · Hoja 1', denomination: '1,000 JPY', year: '2004', issuer: 'Bank of Japan', pickNumber: 'P-104', localCatalog: 'BOJ · Serie E', prefix: 'AG', serialNumber: 'AG482910K', signatures: 'Gobernador BOJ', isReplacement: false, substrate: 'Algodón', security: 'Marca de agua Hideyo Noguchi', grade: 'UNC', purchasePrice: 140, commercialValue: 260, lastUpdated: TODAY, notes: 'Hideyo Noguchi y Monte Fuji.', frontImg: '', backImg: '', accent: '#1E40AF' },
+            { id: 'jp-2', country: 'Japón', flag: '🇯🇵', folder: 'Álbum 3 · Asia y Europa · Hoja 1', denomination: '2,000 JPY', year: '2000', issuer: 'Bank of Japan', pickNumber: 'P-103', localCatalog: 'BOJ · Serie D', prefix: 'Z', serialNumber: 'Z119283A', signatures: 'Gobernador BOJ', isReplacement: false, substrate: 'Algodón', security: 'Imagen latente Puerta Shureimon', grade: 'AU', purchasePrice: 320, commercialValue: 610, lastUpdated: TODAY, notes: 'Conmemorativo del milenio.', frontImg: '', backImg: '', accent: '#0D9488' },
+            { id: 'eu-1', country: 'Eurozona', flag: '🇪🇺', folder: 'Álbum 3 · Asia y Europa · Hoja 2', denomination: '5 EUR', year: '2013', issuer: 'Banco Central Europeo', pickNumber: 'P-15', localCatalog: 'BCE · Serie Europa', prefix: 'VA', serialNumber: 'VA1029384756', signatures: 'Mario Draghi', isReplacement: false, substrate: 'Algodón', security: 'Holograma lateral', grade: 'XF', purchasePrice: null, commercialValue: 190, lastUpdated: TODAY, notes: 'Arquitectura clásica.', frontImg: '', backImg: '', accent: '#475569' },
+            { id: 'eu-2', country: 'Eurozona', flag: '🇪🇺', folder: 'Álbum 3 · Asia y Europa · Hoja 2', denomination: '20 EUR', year: '2015', issuer: 'Banco Central Europeo', pickNumber: 'P-22', localCatalog: 'BCE · Serie Europa', prefix: 'SA', serialNumber: 'SA8837465192', signatures: 'Mario Draghi', isReplacement: false, substrate: 'Algodón', security: 'Ventana transparente Europa', grade: 'VF', purchasePrice: 410, commercialValue: 495, lastUpdated: TODAY, notes: 'Holograma excelente.', frontImg: '', backImg: '', accent: '#0284C7' },
+            { id: 'gb-1', country: 'Reino Unido', flag: '🇬🇧', folder: 'Álbum 3 · Asia y Europa · Hoja 3', denomination: '5 GBP', year: '2016', issuer: 'Bank of England', pickNumber: 'P-394', localCatalog: 'BoE · Serie G', prefix: 'AA01', serialNumber: 'AA01948271', signatures: 'Victoria Cleland', isReplacement: false, substrate: 'Polímero', security: 'Ventana con Big Ben', grade: 'UNC', purchasePrice: 150, commercialValue: 350, lastUpdated: TODAY, notes: 'Winston Churchill.', frontImg: '', backImg: '', accent: '#0E7490' },
+            { id: 'gb-2', country: 'Reino Unido', flag: '🇬🇧', folder: 'Álbum 3 · Asia y Europa · Hoja 3', denomination: '10 GBP', year: '2017', issuer: 'Bank of England', pickNumber: 'P-395', localCatalog: 'BoE · Serie G', prefix: 'BC', serialNumber: 'BC55492018', signatures: 'Victoria Cleland', isReplacement: false, substrate: 'Polímero', security: 'Lámina metálica y relieve', grade: 'AU', purchasePrice: 240, commercialValue: 320, lastUpdated: TODAY, notes: 'Jane Austen.', frontImg: '', backImg: '', accent: '#C2410C' },
+            { id: 'co-1', country: 'Colombia', flag: '🇨🇴', folder: 'Álbum 2 · América · Hoja 3', denomination: '2,000 COP', year: '2016', issuer: 'Banco de la República', pickNumber: 'P-458', localCatalog: 'BanRep · Nueva Familia', prefix: 'AA', serialNumber: 'AA33920194', signatures: 'José Darío Uribe', isReplacement: false, substrate: 'Algodón', security: 'Marca de agua Débora Arango', grade: 'UNC', purchasePrice: 25, commercialValue: 70, lastUpdated: TODAY, notes: 'Caño Cristales.', frontImg: '', backImg: '', accent: '#2563EB' },
+            { id: 'co-2', country: 'Colombia', flag: '🇨🇴', folder: 'Álbum 2 · América · Hoja 3', denomination: '50,000 COP', year: '2016', issuer: 'Banco de la República', pickNumber: 'P-461', localCatalog: 'BanRep · Nueva Familia', prefix: 'AD', serialNumber: 'AD19283746', signatures: 'José Darío Uribe', isReplacement: false, substrate: 'Algodón', security: 'Tinta cambio de color colibrí', grade: 'XF', purchasePrice: 230, commercialValue: 345, lastUpdated: TODAY, notes: 'Gabriel García Márquez.', frontImg: '', backImg: '', accent: '#6D28D9' },
+            { id: 'br-1', country: 'Brasil', flag: '🇧🇷', folder: 'Álbum 2 · América · Hoja 4', denomination: '2 BRL', year: '2013', issuer: 'Banco Central do Brasil', pickNumber: 'P-255', localCatalog: 'BCB · 2.ª Familia', prefix: 'FA', serialNumber: 'FA009283741', isReplacement: false, substrate: 'Algodón', security: 'Marca de agua tortuga marina', grade: 'UNC', purchasePrice: 20, commercialValue: 60, lastUpdated: TODAY, notes: 'Tortuga marina.', frontImg: '', backImg: '', accent: '#0369A1' },
+            { id: 'br-2', country: 'Brasil', flag: '🇧🇷', folder: 'Álbum 2 · América · Hoja 4', denomination: '200 BRL', year: '2020', issuer: 'Banco Central do Brasil', pickNumber: 'P-261', localCatalog: 'BCB · 2.ª Familia', prefix: 'AA', serialNumber: 'AA00129384*', isReplacement: true, substrate: 'Algodón', security: 'Hilo de seguridad', grade: 'UNC', purchasePrice: 720, commercialValue: 1380, lastUpdated: TODAY, notes: 'Lobo-guará (reposición).', frontImg: '', backImg: '', accent: '#64748B' },
+            { id: 'ch-1', country: 'Suiza', flag: '🇨🇭', folder: 'Álbum 3 · Asia y Europa · Hoja 4', denomination: '10 CHF', year: '2017', issuer: 'Banco Nacional Suizo', pickNumber: 'P-75', localCatalog: 'SNB · 9.ª Serie', prefix: '17A', serialNumber: '17A2948102', signatures: 'Thomas Jordan', isReplacement: false, substrate: 'Polímero', security: 'Sustrato Durasafe', grade: 'UNC', purchasePrice: 220, commercialValue: 390, lastUpdated: TODAY, notes: 'Diseño vertical icónico.', frontImg: '', backImg: '', accent: '#CA8A04' },
         ];
 
         const GRADE_ORDER = ['UNC', 'AU', 'XF', 'VF', 'F', 'VG'];
@@ -550,15 +529,17 @@
         };
 
         let collection = [];
-        let activeDetailId = null;
-        let activeSide = 'front';
         let lastScannedSample = null;
+        let gradePanelOpen = false;
 
-        // ============================================================
-        // PERSISTENCIA
-        // ============================================================
+        function getAlbumName(folderText) {
+            if (!folderText) return 'Sin álbum asignado';
+            const part = folderText.split('·')[0].trim();
+            return part || folderText.trim();
+        }
+
         function loadCollection() {
-            const saved = localStorage.getItem(STORAGE_KEY);
+            const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('notafilia_pro_v5_collection') || localStorage.getItem('notafilia_pro_v4_collection');
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
@@ -600,11 +581,15 @@
             window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
         }
 
-        // ============================================================
-        // NAVEGACIÓN
-        // ============================================================
+        function toggleGradePanel() {
+            gradePanelOpen = !gradePanelOpen;
+            document.getElementById('dash-grade-panel').classList.toggle('hidden', !gradePanelOpen);
+            document.getElementById('grade-toggle-label').textContent = gradePanelOpen ? 'Ocultar' : 'Ver';
+            document.getElementById('grade-toggle-icon').style.transform = gradePanelOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+
         function switchTab(tabId) {
-            ['home', 'folders', 'scanner', 'catalog'].forEach(id => {
+            ['home', 'folders', 'albums', 'scanner', 'catalog'].forEach(id => {
                 document.getElementById('tab-' + id).classList.toggle('hidden', id !== tabId);
             });
             document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -621,31 +606,22 @@
         function renderAll() {
             renderDashboard();
             renderFolders();
-            populateCountryFilters();
+            renderAlbums();
+            populateFilters();
             renderCatalog();
         }
 
-        // ============================================================
-        // RENDER: INICIO (DASHBOARD)
-        // ============================================================
         function renderDashboard() {
             const commercialTotal = collection.reduce((s, b) => s + (Number(b.commercialValue) || 0), 0);
-            const withCost = collection.filter(b => b.purchasePrice !== null && b.purchasePrice !== '' && Number(b.purchasePrice) > 0);
-            const investedTotal = withCost.reduce((s, b) => s + Number(b.purchasePrice), 0);
-            const commercialOnWithCost = withCost.reduce((s, b) => s + (Number(b.commercialValue) || 0), 0);
-            const gain = commercialOnWithCost - investedTotal;
-            const gainPct = investedTotal > 0 ? Math.round((gain / investedTotal) * 100) : 0;
             const countries = [...new Set(collection.map(b => b.country))];
+            const albums = [...new Set(collection.map(b => getAlbumName(b.folder)))];
 
+            document.getElementById('dash-total-count').textContent = collection.length;
+            document.getElementById('dash-country-count').textContent = countries.length;
             document.getElementById('dash-commercial-total').textContent = formatMXN(commercialTotal);
-            document.getElementById('dash-invested-total').textContent = formatMXN(investedTotal);
-            document.getElementById('dash-invested-count').textContent = `${withCost.length} de ${collection.length} con costo`;
-            document.getElementById('dash-gain-total').textContent = (gain >= 0 ? '+' : '') + formatMXN(gain).replace(' MXN', '');
-            document.getElementById('dash-gain-pct').textContent = `${gain >= 0 ? '+' : ''}${gainPct}% sobre costo`;
-            document.getElementById('dash-total-count').textContent = `${collection.length} ${collection.length === 1 ? 'billete' : 'billetes'}`;
-            document.getElementById('dash-country-count').textContent = `${countries.length} carpetas`;
+            document.getElementById('dash-folders-hint').textContent = `${countries.length} ${countries.length === 1 ? 'país' : 'países'}`;
+            document.getElementById('dash-albums-hint').textContent = `${albums.length} ${albums.length === 1 ? 'álbum' : 'álbumes'}`;
 
-            // Barras de grado
             document.getElementById('dash-grade-bars').innerHTML = GRADE_ORDER.map(g => {
                 const count = collection.filter(b => b.grade === g).length;
                 const pct = collection.length ? Math.round((count / collection.length) * 100) : 0;
@@ -665,65 +641,96 @@
 
         function filterByGradeFromDash(grade) {
             document.getElementById('filter-country').value = '';
-            document.getElementById('filter-substrate').value = '';
+            document.getElementById('filter-album').value = '';
             document.getElementById('filter-grade').value = grade;
             renderCatalog();
             switchTab('catalog');
         }
 
-        // ============================================================
-        // RENDER: CARPETAS POR PAÍS
-        // ============================================================
-        function getGroupedFolders() {
+        function renderFolders() {
             const map = {};
             collection.forEach(b => {
                 if (!map[b.country]) map[b.country] = { country: b.country, flag: b.flag || '🏳️', count: 0, value: 0 };
                 map[b.country].count += 1;
                 map[b.country].value += Number(b.commercialValue) || 0;
             });
-            return Object.values(map).sort((a, b) => b.count - a.count || a.country.localeCompare(b.country));
+            const folders = Object.values(map).sort((a, b) => b.count - a.count || a.country.localeCompare(b.country));
+            document.getElementById('folders-grid').innerHTML = folders.length
+                ? folders.map(f => `
+                    <button onclick="openFolderInCatalog('${f.country.replace(/'/g, "\\'")}')" class="bg-white hover:bg-emerald-50/40 border border-slate-200 hover:border-emeraldNote rounded-2xl p-4 shadow-sm flex items-center gap-3.5 text-left transition">
+                        <div class="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-2xl shrink-0">${f.flag}</div>
+                        <div class="flex-1 min-w-0">
+                            <h3 class="font-bold text-sm text-navy truncate">${f.country}</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">${f.count} ${f.count === 1 ? 'billete' : 'billetes'}</p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <p class="text-xs font-extrabold text-gold">${formatMXN(f.value)}</p>
+                            <span class="text-[10px] text-slate-400 inline-flex items-center gap-0.5">Ver <i class="ph-bold ph-caret-right"></i></span>
+                        </div>
+                    </button>`).join('')
+                : `<div class="col-span-full text-center py-10 text-slate-400 text-sm">Aún no hay carpetas.</div>`;
         }
 
-        function renderFolders() {
-            const folders = getGroupedFolders();
-            const grid = document.getElementById('folders-grid');
-            if (!folders.length) {
-                grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400 text-sm">Aún no hay carpetas.</div>`;
-                return;
-            }
-            grid.innerHTML = folders.map(f => `
-                <button onclick="openFolderInCatalog('${f.country.replace(/'/g, "\\'")}')" class="bg-white hover:bg-emerald-50/40 border border-slate-200 hover:border-emeraldNote rounded-2xl p-4 shadow-sm flex items-center gap-3.5 text-left transition">
-                    <div class="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-2xl shrink-0">${f.flag}</div>
-                    <div class="flex-1 min-w-0">
-                        <h3 class="font-bold text-sm text-navy truncate">${f.country}</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">${f.count} ${f.count === 1 ? 'billete' : 'billetes'}</p>
-                    </div>
-                    <div class="text-right shrink-0">
-                        <p class="text-xs font-extrabold text-gold">${formatMXN(f.value)}</p>
-                        <span class="text-[10px] text-slate-400 inline-flex items-center gap-0.5">Valor com. <i class="ph-bold ph-caret-right"></i></span>
-                    </div>
-                </button>`).join('');
+        function renderAlbums() {
+            const map = {};
+            collection.forEach(b => {
+                const album = getAlbumName(b.folder);
+                if (!map[album]) map[album] = { album, count: 0, value: 0, countries: new Set() };
+                map[album].count += 1;
+                map[album].value += Number(b.commercialValue) || 0;
+                map[album].countries.add(b.country);
+            });
+            const albums = Object.values(map).sort((a, b) => a.album.localeCompare(b.album));
+            document.getElementById('albums-grid').innerHTML = albums.length
+                ? albums.map(a => `
+                    <button onclick="openAlbumInCatalog('${a.album.replace(/'/g, "\\'")}')" class="bg-white hover:bg-amber-50/40 border border-slate-200 hover:border-amber-500 rounded-2xl p-4 shadow-sm flex items-center gap-3.5 text-left transition">
+                        <div class="w-12 h-12 rounded-xl bg-amber-100 border border-amber-200 text-gold flex items-center justify-center shrink-0">
+                            <i class="ph-fill ph-book-open text-2xl"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h3 class="font-bold text-sm text-navy truncate">${a.album}</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">${a.count} ${a.count === 1 ? 'billete' : 'billetes'} · ${a.countries.size} ${a.countries.size === 1 ? 'país' : 'países'}</p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <p class="text-xs font-extrabold text-gold">${formatMXN(a.value)}</p>
+                            <span class="text-[10px] text-slate-400 inline-flex items-center gap-0.5">Abrir <i class="ph-bold ph-caret-right"></i></span>
+                        </div>
+                    </button>`).join('')
+                : `<div class="col-span-full text-center py-10 text-slate-400 text-sm">Aún no hay álbumes registrados.</div>`;
         }
 
         function openFolderInCatalog(country) {
             document.getElementById('catalog-search').value = '';
+            document.getElementById('filter-album').value = '';
             document.getElementById('filter-grade').value = '';
-            document.getElementById('filter-substrate').value = '';
             document.getElementById('filter-country').value = country;
             renderCatalog();
             switchTab('catalog');
         }
 
-        // ============================================================
-        // RENDER: CATÁLOGO Y FILTROS
-        // ============================================================
-        function populateCountryFilters() {
+        function openAlbumInCatalog(album) {
+            document.getElementById('catalog-search').value = '';
+            document.getElementById('filter-country').value = '';
+            document.getElementById('filter-grade').value = '';
+            document.getElementById('filter-album').value = album;
+            renderCatalog();
+            switchTab('catalog');
+        }
+
+        function populateFilters() {
             const countries = [...new Set(collection.map(b => b.country))].sort();
-            const sel = document.getElementById('filter-country');
-            const cur = sel.value;
-            sel.innerHTML = `<option value="">Todos los países</option>` + countries.map(c => `<option value="${c}">${c}</option>`).join('');
-            if (countries.includes(cur)) sel.value = cur;
+            const selC = document.getElementById('filter-country');
+            const curC = selC.value;
+            selC.innerHTML = `<option value="">Todos los países</option>` + countries.map(c => `<option value="${c}">${c}</option>`).join('');
+            if (countries.includes(curC)) selC.value = curC;
             document.getElementById('countries-datalist').innerHTML = countries.map(c => `<option value="${c}">`).join('');
+
+            const albums = [...new Set(collection.map(b => getAlbumName(b.folder)))].sort();
+            const selA = document.getElementById('filter-album');
+            const curA = selA.value;
+            selA.innerHTML = `<option value="">Todos los álbumes</option>` + albums.map(a => `<option value="${a}">${a}</option>`).join('');
+            if (albums.includes(curA)) selA.value = curA;
+            document.getElementById('albums-datalist').innerHTML = [...new Set(collection.map(b => b.folder))].sort().map(f => `<option value="${f}">`).join('');
         }
 
         function clearSearch() {
@@ -734,15 +741,15 @@
         function renderCatalog() {
             const q = document.getElementById('catalog-search').value.trim().toLowerCase();
             const fCountry = document.getElementById('filter-country').value;
+            const fAlbum = document.getElementById('filter-album').value;
             const fGrade = document.getElementById('filter-grade').value;
-            const fSubstrate = document.getElementById('filter-substrate').value;
 
             document.getElementById('btn-clear-search').classList.toggle('hidden', !q);
 
             const filtered = collection.filter(b => {
                 if (fCountry && b.country !== fCountry) return false;
+                if (fAlbum && getAlbumName(b.folder) !== fAlbum) return false;
                 if (fGrade && b.grade !== fGrade) return false;
-                if (fSubstrate && b.substrate !== fSubstrate) return false;
                 if (q) {
                     const hay = `${b.country} ${b.denomination} ${b.pickNumber} ${b.year} ${b.issuer} ${b.serialNumber} ${b.folder} ${b.localCatalog || ''}`.toLowerCase();
                     if (!hay.includes(q)) return false;
@@ -767,9 +774,8 @@
                             <div class="flex items-center gap-1.5">
                                 <span class="font-bold text-sm text-navy truncate">${b.denomination}</span>
                                 <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">${b.year}</span>
-                                ${b.isReplacement ? `<span class="text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-1.5 py-0.5 rounded" title="Reposición">★</span>` : ''}
                             </div>
-                            <p class="text-xs text-slate-500 truncate mt-0.5">${b.country} · <span class="font-mono font-semibold text-slate-600">${b.pickNumber}</span> · ${b.substrate}</p>
+                            <p class="text-xs text-slate-500 truncate mt-0.5">${b.country} · <span class="font-mono font-semibold text-slate-600">${b.pickNumber}</span> · ${getAlbumName(b.folder)}</p>
                         </div>
                         <div class="text-right shrink-0">
                             <p class="text-xs font-extrabold text-gold">${formatMXN(b.commercialValue)}</p>
@@ -779,9 +785,6 @@
             }).join('');
         }
 
-        // ============================================================
-        // ILUSTRACIÓN SVG ESTILIZADA (Si aún no subes foto real)
-        // ============================================================
         function buildBanknoteSvgPlaceholder(b, side) {
             const color = b.accent || '#0F766E';
             const sideLabel = side === 'front' ? 'ANVERSO' : 'REVERSO';
@@ -805,15 +808,9 @@
                 </div>`;
         }
 
-        // ============================================================
-        // MODAL: FICHA TÉCNICA PUNTUAL CON ANVERSO / REVERSO
-        // ============================================================
         function openDetailModal(id, side = 'front') {
             const b = collection.find(x => x.id === id);
             if (!b) return;
-            activeDetailId = id;
-            activeSide = side;
-
             document.getElementById('det-flag').textContent = b.flag || '🏳️';
             document.getElementById('det-title').textContent = `${b.denomination} · ${b.country}`;
             document.getElementById('det-subtitle').textContent = `${b.year} · ${b.folder}`;
@@ -823,63 +820,38 @@
             const marketQuery = encodeURIComponent(`${b.country} ${b.denomination} ${b.year} ${b.pickNumber} banknote`);
             const ebayUrl = `https://www.ebay.com/sch/i.html?_nkw=${marketQuery}`;
             const numistaUrl = `https://en.numista.com/catalogue/index.php?r=${marketQuery}`;
-
             const hasCost = b.purchasePrice !== null && b.purchasePrice !== '' && Number(b.purchasePrice) > 0;
 
             document.getElementById('det-body').innerHTML = `
-                <!-- Visor Anverso / Reverso -->
                 <div class="space-y-2.5">
                     <div class="flex items-center justify-center gap-2 bg-slate-100 p-1 rounded-xl">
-                        <button onclick="openDetailModal('${b.id}', 'front')" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition ${side === 'front' ? 'bg-white text-navy shadow-sm' : 'text-slate-500'}">Anverso (Frente)</button>
-                        <button onclick="openDetailModal('${b.id}', 'back')" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition ${side === 'back' ? 'bg-white text-navy shadow-sm' : 'text-slate-500'}">Reverso (Vuelta)</button>
+                        <button onclick="openDetailModal('${b.id}', 'front')" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition ${side === 'front' ? 'bg-white text-navy shadow-sm' : 'text-slate-500'}">Anverso</button>
+                        <button onclick="openDetailModal('${b.id}', 'back')" class="flex-1 py-1.5 rounded-lg text-xs font-bold transition ${side === 'back' ? 'bg-white text-navy shadow-sm' : 'text-slate-500'}">Reverso</button>
                     </div>
                     ${imgData
                         ? `<div class="w-full h-44 rounded-2xl overflow-hidden border border-slate-300 bg-slate-900 flex items-center justify-center">
                                <img src="${imgData}" alt="${side}" class="w-full h-full object-contain">
                            </div>`
                         : buildBanknoteSvgPlaceholder(b, side)}
-                    <div class="flex gap-2">
-                        <label class="flex-1 cursor-pointer flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emeraldNote border border-slate-200 text-[11px] font-semibold py-2 rounded-xl transition">
-                            <i class="ph-bold ph-camera"></i> ${side === 'front' ? 'Subir foto Anverso' : 'Subir foto Reverso'}
-                            <input type="file" accept="image/*" class="hidden" onchange="uploadNoteSidePhoto(event, '${b.id}', '${side}')">
-                        </label>
-                    </div>
+                    <label class="cursor-pointer flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emeraldNote border border-slate-200 text-[11px] font-semibold py-2 rounded-xl transition">
+                        <i class="ph-bold ph-camera"></i> ${side === 'front' ? 'Subir foto Anverso' : 'Subir foto Reverso'}
+                        <input type="file" accept="image/*" class="hidden" onchange="uploadNoteSidePhoto(event, '${b.id}', '${side}')">
+                    </label>
                 </div>
 
-                <!-- 1. Identificación -->
                 <div class="border border-slate-200 rounded-2xl overflow-hidden text-xs">
-                    <div class="bg-slate-50 px-3.5 py-2 font-bold text-navy border-b border-slate-200">1. Identificación</div>
+                    <div class="bg-slate-50 px-3.5 py-2 font-bold text-navy border-b border-slate-200">Identificación y Catálogo</div>
                     <div class="divide-y divide-slate-100">
-                        <div class="flex justify-between px-3.5 py-2"><span class="text-slate-500">País</span><span class="font-semibold text-navy">${b.flag || ''} ${b.country}</span></div>
-                        <div class="flex justify-between px-3.5 py-2"><span class="text-slate-500">Denominación (Facial)</span><span class="font-bold text-navy">${b.denomination}</span></div>
-                        <div class="flex justify-between px-3.5 py-2"><span class="text-slate-500">Año / Emisión</span><span class="font-semibold text-navy">${b.year}</span></div>
-                        <div class="flex justify-between px-3.5 py-2"><span class="text-slate-500">Banco Emisor</span><span class="font-semibold text-navy text-right">${b.issuer || '—'}</span></div>
+                        <div class="flex justify-between px-3.5 py-2"><span class="text-slate-500">País / Emisor</span><span class="font-semibold text-navy text-right">${b.flag || ''} ${b.country} · ${b.issuer || '—'}</span></div>
+                        <div class="flex justify-between px-3.5 py-2"><span class="text-slate-500">Pick / Local</span><span class="font-mono font-bold text-navy">${b.pickNumber} · ${b.localCatalog || '—'}</span></div>
+                        <div class="flex justify-between px-3.5 py-2"><span class="text-slate-500">Serie / Sustrato</span><span class="font-semibold text-navy">${b.serialNumber || '—'} · ${b.substrate}</span></div>
+                        <div class="flex justify-between px-3.5 py-2"><span class="text-slate-500">Ubicación física</span><span class="font-bold text-emeraldNote text-right">${b.folder}</span></div>
                     </div>
                 </div>
 
-                <!-- 2. Catálogo y 3. Variantes -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                    <div class="border border-slate-200 rounded-2xl overflow-hidden">
-                        <div class="bg-slate-50 px-3 py-1.5 font-bold text-navy border-b border-slate-200">2. Catálogo</div>
-                        <div class="p-3 space-y-1.5">
-                            <div class="flex justify-between"><span class="text-slate-500">Pick:</span><span class="font-mono font-bold text-navy">${b.pickNumber}</span></div>
-                            <div class="flex justify-between"><span class="text-slate-500">Local:</span><span class="font-semibold text-navy text-right">${b.localCatalog || '—'}</span></div>
-                        </div>
-                    </div>
-                    <div class="border border-slate-200 rounded-2xl overflow-hidden">
-                        <div class="bg-slate-50 px-3 py-1.5 font-bold text-navy border-b border-slate-200">3. Variantes Clave</div>
-                        <div class="p-3 space-y-1.5">
-                            <div class="flex justify-between"><span class="text-slate-500">Serie:</span><span class="font-mono font-bold text-navy">${b.serialNumber || '—'}</span></div>
-                            <div class="flex justify-between"><span class="text-slate-500">Prefijo:</span><span class="font-semibold text-navy">${b.prefix || '—'} ${b.isReplacement ? '★' : ''}</span></div>
-                            <div class="flex justify-between"><span class="text-slate-500">Firmas:</span><span class="font-semibold text-navy text-right truncate max-w-[120px]">${b.signatures || '—'}</span></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 4. Estado y 5. Valoración Comercial -->
-                <div class="border border-amber-200 bg-amber-50/40 rounded-2xl p-3.5 space-y-2.5 text-xs">
+                <div class="border border-amber-200 bg-amber-50/40 rounded-2xl p-3.5 space-y-2 text-xs">
                     <div class="flex items-center justify-between">
-                        <span class="font-bold text-navy">4. Estado y 5. Valoración Comercial</span>
+                        <span class="font-bold text-navy">Valoración Comercial y Grado</span>
                         <span class="font-bold px-2 py-0.5 rounded-full border ${gBadge}">${b.grade}</span>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
@@ -888,7 +860,7 @@
                             <p class="font-bold text-sm text-navy">${hasCost ? formatMXN(b.purchasePrice) : 'No registrado'}</p>
                         </div>
                         <div class="bg-white border border-amber-300 rounded-xl p-2.5">
-                            <p class="text-[10px] text-amber-800 font-semibold">Valor Comercial Actual</p>
+                            <p class="text-[10px] text-amber-800 font-semibold">Valor Comercial</p>
                             <p class="font-extrabold text-sm text-gold">${formatMXN(b.commercialValue)}</p>
                         </div>
                     </div>
@@ -900,23 +872,10 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- 6. Seguridad y Extras -->
-                <div class="border border-slate-200 rounded-2xl overflow-hidden text-xs">
-                    <div class="bg-slate-50 px-3.5 py-2 font-bold text-navy border-b border-slate-200">6. Seguridad y Extras</div>
-                    <div class="divide-y divide-slate-100">
-                        <div class="flex justify-between px-3.5 py-2"><span class="text-slate-500">Sustrato</span><span class="font-semibold text-navy">${b.substrate}</span></div>
-                        <div class="flex justify-between px-3.5 py-2 gap-3"><span class="text-slate-500 shrink-0">Seguridad</span><span class="font-medium text-navy text-right">${b.security || '—'}</span></div>
-                        <div class="flex justify-between px-3.5 py-2"><span class="text-slate-500">Ubicación física</span><span class="font-bold text-emeraldNote text-right">${b.folder}</span></div>
-                        ${b.notes ? `<div class="px-3.5 py-2.5 bg-emerald-50/50 text-slate-700"><b>Notas:</b> ${b.notes}</div>` : ''}
-                    </div>
-                </div>
+                ${b.notes ? `<div class="px-3.5 py-2.5 bg-emerald-50/50 border border-emerald-200 rounded-2xl text-xs text-slate-700"><b>Notas:</b> ${b.notes}</div>` : ''}
             `;
 
-            document.getElementById('det-btn-edit').onclick = () => {
-                closeDetailModal();
-                openFormModal(b.id);
-            };
+            document.getElementById('det-btn-edit').onclick = () => { closeDetailModal(); openFormModal(b.id); };
             document.getElementById('det-btn-delete').onclick = () => {
                 collection = collection.filter(x => x.id !== id);
                 saveCollection();
@@ -924,13 +883,10 @@
                 closeDetailModal();
                 showToast('Billete eliminado');
             };
-
             document.getElementById('detail-modal').classList.remove('hidden');
         }
 
-        function closeDetailModal() {
-            document.getElementById('detail-modal').classList.add('hidden');
-        }
+        function closeDetailModal() { document.getElementById('detail-modal').classList.add('hidden'); }
 
         function uploadNoteSidePhoto(event, id, side) {
             const file = event.target.files?.[0];
@@ -948,13 +904,9 @@
             reader.readAsDataURL(file);
         }
 
-        // ============================================================
-        // FORMULARIO AGREGAR / EDITAR
-        // ============================================================
         function openFormModal(editId = null, prefill = null) {
             document.getElementById('note-form').reset();
             document.getElementById('f-id').value = '';
-
             if (editId) {
                 const b = collection.find(x => x.id === editId);
                 if (!b) return;
@@ -967,16 +919,13 @@
                 document.getElementById('f-issuer').value = b.issuer || '';
                 document.getElementById('f-pick').value = b.pickNumber;
                 document.getElementById('f-local-catalog').value = b.localCatalog || '';
-                document.getElementById('f-prefix').value = b.prefix || '';
                 document.getElementById('f-serial').value = b.serialNumber || '';
-                document.getElementById('f-signatures').value = b.signatures || '';
-                document.getElementById('f-replacement').checked = !!b.isReplacement;
+                document.getElementById('f-substrate').value = b.substrate;
+                document.getElementById('f-security').value = b.security || '';
                 document.getElementById('f-grade').value = b.grade;
                 document.getElementById('f-purchase').value = (b.purchasePrice !== null && b.purchasePrice !== undefined) ? b.purchasePrice : '';
                 document.getElementById('f-value').value = b.commercialValue || 0;
-                document.getElementById('f-substrate').value = b.substrate;
                 document.getElementById('f-folder').value = b.folder;
-                document.getElementById('f-security').value = b.security || '';
                 document.getElementById('f-notes').value = b.notes || '';
             } else {
                 document.getElementById('form-title').textContent = 'Agregar Nuevo Billete';
@@ -998,9 +947,7 @@
             document.getElementById('form-modal').classList.remove('hidden');
         }
 
-        function closeFormModal() {
-            document.getElementById('form-modal').classList.add('hidden');
-        }
+        function closeFormModal() { document.getElementById('form-modal').classList.add('hidden'); }
 
         function saveNote(e) {
             e.preventDefault();
@@ -1017,17 +964,14 @@
                 issuer: document.getElementById('f-issuer').value.trim(),
                 pickNumber: document.getElementById('f-pick').value.trim().toUpperCase(),
                 localCatalog: document.getElementById('f-local-catalog').value.trim(),
-                prefix: document.getElementById('f-prefix').value.trim().toUpperCase(),
                 serialNumber: document.getElementById('f-serial').value.trim().toUpperCase(),
-                signatures: document.getElementById('f-signatures').value.trim(),
-                isReplacement: document.getElementById('f-replacement').checked,
+                substrate: document.getElementById('f-substrate').value,
+                security: document.getElementById('f-security').value.trim(),
                 grade: document.getElementById('f-grade').value,
                 purchasePrice: rawPurchase === '' ? null : Number(rawPurchase),
                 commercialValue: Number(document.getElementById('f-value').value) || 0,
                 lastUpdated: new Date().toISOString().split('T')[0],
-                substrate: document.getElementById('f-substrate').value,
                 folder: document.getElementById('f-folder').value.trim(),
-                security: document.getElementById('f-security').value.trim(),
                 notes: document.getElementById('f-notes').value.trim(),
                 frontImg: existing ? existing.frontImg : '',
                 backImg: existing ? existing.backImg : '',
@@ -1040,16 +984,13 @@
                 showToast('Billete actualizado');
             } else {
                 collection.unshift(note);
-                showToast('Billete agregado a ' + note.country);
+                showToast('Billete agregado');
             }
             saveCollection();
             renderAll();
             closeFormModal();
         }
 
-        // ============================================================
-        // ESCÁNER IA (SEMÁFORO NOTAFÍLICO)
-        // ============================================================
         function handleScannerImage(event) {
             const file = event.target.files?.[0];
             if (!file) return;
@@ -1066,36 +1007,35 @@
         }
 
         function analyzeUploadedImage() {
-            runScanEffect(() => {
-                const sample = collection.find(b => b.grade !== 'UNC') || collection[0];
-                showTrafficLightResult(sample, true);
-            });
-        }
-
-        function simulateScan(mode) {
-            runScanEffect(() => {
-                if (mode === 'repeat') {
-                    const existing = collection.find(b => b.grade !== 'UNC') || collection[0];
-                    showTrafficLightResult(existing, true);
-                } else {
-                    const missing = {
-                        country: 'Canadá', flag: '🇨🇦', folder: 'Carpeta Canadá · Folio 1',
-                        denomination: '10 CAD', year: '2018', issuer: 'Bank of Canada',
-                        pickNumber: 'P-114', serialNumber: 'FTW1092837',
-                        substrate: 'Polímero', grade: 'UNC', commercialValue: 260,
-                        notes: 'Diseño vertical de Viola Desmond (Premio IBNS Billete del Año).'
-                    };
-                    lastScannedSample = missing;
-                    showTrafficLightResult(missing, false);
-                }
-            });
-        }
-
-        function runScanEffect(cb) {
             const line = document.getElementById('scanner-line');
             document.getElementById('scanner-result').classList.add('hidden');
             line.classList.remove('hidden');
-            setTimeout(() => { line.classList.add('hidden'); cb(); }, 850);
+            setTimeout(() => {
+                line.classList.add('hidden');
+                const sample = collection.find(b => b.grade !== 'UNC') || collection[0];
+                showTrafficLightResult(sample, true);
+            }, 850);
+        }
+
+        function simulateScan(mode) {
+            const line = document.getElementById('scanner-line');
+            document.getElementById('scanner-result').classList.add('hidden');
+            line.classList.remove('hidden');
+            setTimeout(() => {
+                line.classList.add('hidden');
+                if (mode === 'repeat') {
+                    showTrafficLightResult(collection[0], true);
+                } else {
+                    lastScannedSample = {
+                        country: 'Canadá', flag: '🇨🇦', folder: 'Álbum 2 · América · Hoja 5',
+                        denomination: '10 CAD', year: '2018', issuer: 'Bank of Canada',
+                        pickNumber: 'P-114', serialNumber: 'FTW1092837',
+                        substrate: 'Polímero', grade: 'UNC', commercialValue: 260,
+                        notes: 'Diseño vertical de Viola Desmond.'
+                    };
+                    showTrafficLightResult(lastScannedSample, false);
+                }
+            }, 850);
         }
 
         function showTrafficLightResult(note, exists) {
@@ -1131,7 +1071,7 @@
                         </div>
                         <div class="bg-white/90 rounded-xl p-3 text-xs text-slate-700 space-y-1 border border-rose-200">
                             <p><b>Sustrato:</b> ${note.substrate} · <b>Emisor:</b> ${note.issuer}</p>
-                            <p><b>Valor comercial estimado (UNC):</b> <span class="font-bold text-gold">${formatMXN(note.commercialValue)}</span></p>
+                            <p><b>Valor comercial estimado:</b> <span class="font-bold text-gold">${formatMXN(note.commercialValue)}</span></p>
                         </div>
                         <button onclick="openFormModal(null, lastScannedSample)" class="w-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold py-3 rounded-xl shadow flex items-center justify-center gap-1.5">
                             <i class="ph-bold ph-plus-circle text-base"></i> Agregar a mi colección
@@ -1141,9 +1081,6 @@
             box.classList.remove('hidden');
         }
 
-        // ============================================================
-        // EXPORTAR / IMPORTAR JSON Y CSV
-        // ============================================================
         function exportData(type) {
             let content = '', mime = '', ext = '';
             if (type === 'json') {
@@ -1151,11 +1088,10 @@
                 mime = 'application/json';
                 ext = 'json';
             } else {
-                const headers = ['País', 'Carpeta', 'Denominación', 'Año', 'Emisor', 'Pick', 'Catálogo_Local', 'Prefijo', 'Serie', 'Firmas', 'Reposición', 'Sustrato', 'Grado', 'Compra_MXN', 'Valor_Comercial_MXN', 'Actualizado', 'Notas'];
+                const headers = ['País', 'Álbum_Ubicación', 'Denominación', 'Año', 'Emisor', 'Pick', 'Catálogo_Local', 'Serie', 'Sustrato', 'Grado', 'Compra_MXN', 'Valor_Comercial_MXN', 'Actualizado', 'Notas'];
                 const rows = collection.map(b => [
                     b.country, b.folder, b.denomination, b.year, b.issuer, b.pickNumber,
-                    b.localCatalog || '', b.prefix || '', b.serialNumber || '', b.signatures || '',
-                    b.isReplacement ? 'Sí' : 'No', b.substrate, b.grade,
+                    b.localCatalog || '', b.serialNumber || '', b.substrate, b.grade,
                     b.purchasePrice ?? '', b.commercialValue, b.lastUpdated || '', (b.notes || '').replace(/"/g, '""')
                 ].map(v => `"${v}"`).join(','));
                 content = '\uFEFF' + [headers.join(','), ...rows].join('\n');
@@ -1166,7 +1102,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `notafilia_pro_v4_respaldo.${ext}`;
+            a.download = `notafilia_pro_v6_respaldo.${ext}`;
             a.click();
             URL.revokeObjectURL(url);
             showToast(`Respaldo ${ext.toUpperCase()} descargado`);
@@ -1191,7 +1127,6 @@
             reader.readAsText(file);
         }
 
-        // Inicio
         window.onload = function () {
             loadCollection();
             renderAll();
